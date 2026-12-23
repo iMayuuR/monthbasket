@@ -60,3 +60,6 @@ playwright-results.xml
 !manifest.json
 !next.config.js
 !vercel.json
+
+# Database migrations are part of the app
+!supabase/migrations/*.sql

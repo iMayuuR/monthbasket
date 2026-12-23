@@ -1,185 +1,133 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { useAuth } from "./useAuth";
+import { supabase } from "@/lib/supabase";
+import { overlayFromLegacy } from "@/lib/grocery-data";
+import { CatalogOverlay, MonthData, MonthlyLists } from "@/types";
+import { ItemPriceMap } from "./useItemPrices";
 
-export function useDataSync() {
-  const { isAuthenticated } = useAuth();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
-  const userId = "default_user";
+/**
+ * Reads and writes for the Supabase tables. Every function throws on failure:
+ * a failed read must never look like an empty cloud, or the next write would erase data.
+ */
 
-  const syncMonthsToCloud = useCallback(async (monthsData: Record<string, any[]>, budgets: Record<string, number | undefined>) => {
-    if (!isAuthenticated || !isSupabaseConfigured || !supabase) return;
-    setIsSyncing(true);
-    try {
-      const upsertData = Object.entries(monthsData).map(([monthKey, items]) => ({
-        user_id: userId,
-        month_key: monthKey,
-        items: JSON.stringify(items),
-        budget: budgets[monthKey] || null,
-        updated_at: new Date().toISOString(),
-      }));
+const USER_ID = "default_user";
 
-      if (upsertData.length > 0) {
-        const { error } = await supabase
-          .from("months")
-          .upsert(upsertData, { onConflict: 'user_id,month_key' });
-        
-        if (error) throw error;
-      }
-      
-      setLastSyncTime(new Date().toISOString());
-    } catch (error) {
-      console.error("Sync months error:", error);
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [isAuthenticated, userId]);
+function client() {
+  if (!supabase) throw new Error("Cloud sync is not set up");
+  return supabase;
+}
 
-  const syncCatalogToCloud = useCallback(async (catalogItems: any[]) => {
-    if (!isAuthenticated || !isSupabaseConfigured || !supabase) return;
-    setIsSyncing(true);
-    try {
-      // For catalog, we delete and re-insert because there are no unique keys for items other than ID which might clash
-      // Alternatively, we could use upsert if we had a reliable unique key
-      await supabase.from("catalog").delete().eq("user_id", userId);
-      
-      if (catalogItems.length > 0) {
-        const catalogData = catalogItems.map(item => ({
-          user_id: userId,
-          marathi_name: item.marathiName || item.marathi_name,
-          english_name: item.englishName || item.english_name,
-          category: item.category,
-          typical_quantity: item.typicalQuantity || item.typical_quantity || "",
-          created_at: new Date().toISOString(),
-        }));
-        const { error } = await supabase.from("catalog").insert(catalogData);
-        if (error) throw error;
-      }
-      setLastSyncTime(new Date().toISOString());
-    } catch (error) {
-      console.error("Sync catalog error:", error);
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [isAuthenticated, userId]);
+function check(error: { message: string } | null) {
+  if (error) throw new Error(error.message);
+}
 
-  const syncPricesToCloud = useCallback(async (prices: Record<number, number>) => {
-    if (!isAuthenticated || !isSupabaseConfigured || !supabase) return;
-    setIsSyncing(true);
-    try {
-      const pricesData = {
-        user_id: userId,
-        prices: JSON.stringify(prices),
-        updated_at: new Date().toISOString(),
-      };
+const parse = (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value);
 
-      const { error } = await supabase
-        .from("prices")
-        .upsert(pricesData, { onConflict: 'user_id' });
-      
-      if (error) throw error;
-      
-      setLastSyncTime(new Date().toISOString());
-    } catch (error) {
-      console.error("Sync prices error:", error);
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [isAuthenticated, userId]);
+export async function loadMonths(): Promise<MonthlyLists> {
+  const { data, error } = await client()
+    .from("months")
+    .select("month_key, items, budget")
+    .eq("user_id", USER_ID);
+  check(error);
+  return Object.fromEntries(
+    (data ?? [])
+      .filter((row) => /^\d{4}-\d{2}$/.test(row.month_key))
+      .map((row): [string, MonthData] => [
+        row.month_key,
+        { items: parse(row.items) ?? [], ...(row.budget ? { totalBudget: Number(row.budget) } : {}) },
+      ])
+  );
+}
 
-  const loadMonthsFromCloud = useCallback(async () => {
-    if (!isAuthenticated || !isSupabaseConfigured || !supabase) return { months: {}, budgets: {} };
-    try {
-      const { data } = await supabase.from("months").select("*").eq("user_id", userId);
-      const months: Record<string, any[]> = {};
-      const budgets: Record<string, number | undefined> = {};
-      if (data) {
-        for (const row of data) {
-          months[row.month_key] = JSON.parse(row.items || "[]");
-          budgets[row.month_key] = row.budget || undefined;
-        }
-      }
-      return { months, budgets };
-    } catch (error) {
-      console.error("Load months error:", error);
-      return { months: {}, budgets: {} };
-    }
-  }, [isAuthenticated, userId]);
+export async function saveMonths(changed: MonthlyLists, removed: string[]) {
+  const rows = Object.entries(changed).map(([month, data]) => ({
+    user_id: USER_ID,
+    month_key: month,
+    items: JSON.stringify(data.items),
+    budget: data.totalBudget ?? null,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length) {
+    check((await client().from("months").upsert(rows, { onConflict: "user_id,month_key" })).error);
+  }
+  if (removed.length) {
+    check((await client().from("months").delete().eq("user_id", USER_ID).in("month_key", removed)).error);
+  }
+}
 
-  const loadCatalogFromCloud = useCallback(async () => {
-    if (!isAuthenticated || !isSupabaseConfigured || !supabase) return [];
-    try {
-      const { data } = await supabase.from("catalog").select("*").eq("user_id", userId).order("created_at", { ascending: false });
-      return data?.map((item, index) => ({
-        id: item.id || Date.now() + index,
-        marathiName: item.marathi_name,
-        englishName: item.english_name,
-        category: item.category,
-        typicalQuantity: item.typical_quantity,
-        isCustom: true,
-      })) || [];
-    } catch (error) {
-      console.error("Load catalog error:", error);
-      return [];
-    }
-  }, [isAuthenticated, userId]);
+export async function loadPrices(): Promise<ItemPriceMap> {
+  const { data, error } = await client().from("prices").select("prices").eq("user_id", USER_ID).maybeSingle();
+  check(error);
+  return data ? parse(data.prices) ?? {} : {};
+}
 
-  const loadPricesFromCloud = useCallback(async () => {
-    if (!isAuthenticated || !isSupabaseConfigured || !supabase) return {};
-    try {
-      const { data } = await supabase.from("prices").select("prices").eq("user_id", userId).single();
-      return data?.prices ? JSON.parse(data.prices) : {};
-    } catch (error) {
-      console.error("Load prices error:", error);
-      return {};
-    }
-  }, [isAuthenticated, userId]);
+export async function savePrices(prices: ItemPriceMap) {
+  const { error } = await client()
+    .from("prices")
+    .upsert(
+      { user_id: USER_ID, prices: JSON.stringify(prices), updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    );
+  check(error);
+}
 
-  const subscribeToChanges = useCallback((onUpdate: (table: string) => void) => {
-    const client = supabase;
-    if (!isAuthenticated || !isSupabaseConfigured || !client) return () => {};
-
-    const monthsSubscription = client
-      .channel('public:months')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'months' }, () => {
-        onUpdate('months');
-      })
-      .subscribe();
-
-    const pricesSubscription = client
-      .channel('public:prices')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'prices' }, () => {
-        onUpdate('prices');
-      })
-      .subscribe();
-
-    const catalogSubscription = client
-      .channel('public:catalog')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalog' }, () => {
-        onUpdate('catalog');
-      })
-      .subscribe();
-
-    return () => {
-      client.removeChannel(monthsSubscription);
-      client.removeChannel(pricesSubscription);
-      client.removeChannel(catalogSubscription);
-    };
-  }, [isAuthenticated, userId]);
-
+/** `known` is this device's catalog, used to match old rows that were saved without an item id. */
+export async function loadCatalogRows(
+  known: CatalogOverlay
+): Promise<{ overlay: CatalogOverlay; hasLegacyRows: boolean }> {
+  const { data, error } = await client().from("catalog").select("*").eq("user_id", USER_ID);
+  check(error);
+  const toItem = (row: any) => ({
+    id: Number(row.item_id),
+    marathiName: row.marathi_name,
+    englishName: row.english_name,
+    category: row.category,
+    ...(row.typical_quantity ? { typicalQuantity: row.typical_quantity } : {}),
+    ...(row.suggested_quantities ? { suggestedQuantities: parse(row.suggested_quantities) } : {}),
+    ...(row.hidden ? { hidden: true } : {}),
+  });
+  const rows = data ?? [];
+  const current = Object.fromEntries(rows.filter((row) => row.item_id).map((row) => [row.item_id, toItem(row)]));
+  const legacy = rows.filter((row) => !row.item_id);
   return {
-    isSyncing,
-    lastSyncTime,
-    isCloudEnabled: isSupabaseConfigured,
-    syncMonthsToCloud,
-    syncCatalogToCloud,
-    syncPricesToCloud,
-    loadMonthsFromCloud,
-    loadCatalogFromCloud,
-    loadPricesFromCloud,
-    subscribeToChanges,
+    overlay: { ...overlayFromLegacy(legacy.map(toItem), { ...known, ...current }, false), ...current },
+    hasLegacyRows: legacy.length > 0,
+  };
+}
+
+export async function saveCatalogRows(changed: CatalogOverlay, removed: string[]) {
+  const rows = Object.values(changed).map((item) => ({
+    user_id: USER_ID,
+    item_id: item.id,
+    marathi_name: item.marathiName,
+    english_name: item.englishName,
+    category: item.category,
+    typical_quantity: item.typicalQuantity ?? "",
+    suggested_quantities: item.suggestedQuantities ? JSON.stringify(item.suggestedQuantities) : null,
+    hidden: Boolean(item.hidden),
+  }));
+  if (rows.length) {
+    check((await client().from("catalog").upsert(rows, { onConflict: "user_id,item_id" })).error);
+  }
+  if (removed.length) {
+    check((await client().from("catalog").delete().eq("user_id", USER_ID).in("item_id", removed)).error);
+  }
+}
+
+/** Call only after everything from the old rows has been saved again with an item id. */
+export async function deleteLegacyCatalogRows() {
+  check((await client().from("catalog").delete().eq("user_id", USER_ID).is("item_id", null)).error);
+}
+
+export function subscribeToChanges(onChange: () => void): () => void {
+  if (!supabase) return () => {};
+  const db = supabase;
+  const channel = db.channel("monthbasket");
+  for (const table of ["months", "prices", "catalog"]) {
+    channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
+  }
+  channel.subscribe();
+  return () => {
+    db.removeChannel(channel);
   };
 }
