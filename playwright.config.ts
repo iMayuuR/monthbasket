@@ -1,34 +1,33 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3100;
 
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: [
-    ['html', { outputFolder: 'playwright-report' }],
-    ['junit', { outputFile: 'playwright-results.xml' }],
-    ['json', { outputFile: 'playwright-results.json' }],
-  ],
+  reporter: [["list"]],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    actionTimeout: 10000,
-    navigationTimeout: 30000,
+    baseURL: `http://localhost:${PORT}`,
+    screenshot: "only-on-failure",
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
+    { name: "unit", testMatch: "unit/*.spec.ts" },
+    { name: "phone", testMatch: "e2e/*.spec.ts", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", testMatch: "e2e/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    command: 'npm run dev',
-    port: 3000,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
+    command: `npm run build && npm run start -- -p ${PORT}`,
+    port: PORT,
+    timeout: 180_000,
+    // Tests answer requests to this address themselves, so they never touch real data.
+    env: {
+      NEXT_PUBLIC_SUPABASE_URL: "http://cloud.test",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "test",
+      NEXT_PUBLIC_APP_PASSWORD: "test-password",
+      GEMINI_API_KEY: "",
+      NEXT_PUBLIC_GEMINI_API_KEY: "",
+    },
   },
 });

@@ -1,51 +1,40 @@
 "use client";
 
-import { useState, useEffect, createContext, useContext, ReactNode } from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 interface AuthContextType {
   isAuthenticated: boolean;
+  isLoading: boolean;
   login: (password: string) => boolean;
   logout: () => void;
-  isLoading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType>({
-  isAuthenticated: false,
-  login: () => false,
-  logout: () => {},
-  isLoading: true,
-});
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function useAuth() {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth needs an AuthProvider");
+  return context;
 }
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-const SIMPLE_PASSWORD = "jiomart123";
+// This only keeps casual visitors out. The check runs in the browser, so it is not real security.
+const PASSWORD = process.env.NEXT_PUBLIC_APP_PASSWORD || "jiomart123";
 const AUTH_KEY = "monthbasket_auth";
 
-export function AuthProvider({ children }: AuthProviderProps) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedAuth = localStorage.getItem(AUTH_KEY);
-    if (storedAuth === "true") {
-      setIsAuthenticated(true);
-    }
+    setIsAuthenticated(localStorage.getItem(AUTH_KEY) === "true");
     setIsLoading(false);
   }, []);
 
-  const login = (password: string): boolean => {
-    if (password === SIMPLE_PASSWORD) {
-      localStorage.setItem(AUTH_KEY, "true");
-      setIsAuthenticated(true);
-      return true;
-    }
-    return false;
+  const login = (password: string) => {
+    if (password.trim() !== PASSWORD) return false;
+    localStorage.setItem(AUTH_KEY, "true");
+    setIsAuthenticated(true);
+    return true;
   };
 
   const logout = () => {
@@ -54,8 +43,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout, isLoading }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ isAuthenticated, isLoading, login, logout }}>{children}</AuthContext.Provider>
   );
 }

@@ -1,6 +1,6 @@
 import { MonthlyItem } from "@/types";
 import { NamedItem, UnitPrice, categoryPrice, findInBook, priceKey } from "./price-book";
-import { ParsedQuantity, parseQuantity } from "./quantity";
+import { PriceUnit, Quantity, readQuantity } from "./quantity";
 
 export interface BillLine {
   id: string;
@@ -28,9 +28,12 @@ export interface Bill {
   total: number;
   lines: BillLine[];
   createdAt: string;
-  /** True once the cloud has this bill. */
-  synced?: boolean;
 }
+
+export type BillMap = Record<string, Bill>;
+
+/** No quantity written means one. */
+const quantityOf = (text?: string): Quantity => readQuantity(text) ?? { unit: "piece", amount: 1, packs: 1 };
 
 export type LearnedPrices = Record<string, UnitPrice & { lastBought: string; timesBought: number }>;
 
@@ -44,9 +47,9 @@ const weighted = (values: number[]) => {
 };
 
 export function observePrice(line: Pick<BillLine, "quantity" | "amount">): UnitPrice | undefined {
-  const quantity = parseQuantity(line.quantity);
+  const quantity = quantityOf(line.quantity);
   if (!(line.amount > 0) || !(quantity.amount > 0)) return undefined;
-  if (quantity.kind === "count") return { perPack: line.amount / quantity.amount };
+  if (quantity.unit === "piece") return { perPack: line.amount / quantity.amount };
   return {
     perBase: line.amount / quantity.amount,
     perPack: line.amount / quantity.packs,
@@ -92,14 +95,12 @@ export interface Estimate {
   total: number;
   /** ₹ per `unit`. */
   rate: number;
-  unit: "kg" | "L" | "pc";
+  unit: PriceUnit;
   source: EstimateSource;
 }
 
-const UNIT_LABEL = { mass: "kg", volume: "L", count: "pc" } as const;
-
-function unitRate(quantity: ParsedQuantity, price: UnitPrice): number | undefined {
-  if (quantity.kind === "count") {
+function unitRate(quantity: Quantity, price: UnitPrice): number | undefined {
+  if (quantity.unit === "piece") {
     return price.perPack ?? (price.perBase !== undefined && price.pack ? price.perBase * price.pack : undefined);
   }
   return price.perBase ?? (price.perPack !== undefined && price.pack ? price.perPack / price.pack : undefined);
@@ -107,26 +108,24 @@ function unitRate(quantity: ParsedQuantity, price: UnitPrice): number | undefine
 
 export interface PriceContext {
   learned: LearnedPrices;
-  /** Prices typed into the catalog, by catalog id. */
-  catalogPrices: Record<number, number>;
+  /** Rates the family typed, by catalog item id. A newer bill removes them. */
+  typed: Record<string, number>;
 }
 
 type EstimableItem = NamedItem & { price?: number; quantity?: string; catalogItemId?: number };
 
-/**
- * Price on the list item, then real bills, then a price typed in the catalog,
- * then the price book, then a guess from the category.
- */
+/** A typed price, then real bills, then the price book, then a guess from the category. */
 export function estimateItem(item: EstimableItem, context: PriceContext): Estimate {
-  const quantity = parseQuantity(item.quantity);
+  const quantity = quantityOf(item.quantity);
   const result = (rate: number, source: EstimateSource): Estimate => ({
     rate,
     source,
-    unit: UNIT_LABEL[quantity.kind],
+    unit: quantity.unit,
     total: rate * quantity.amount,
   });
 
-  if (item.price) return result(item.price, "manual");
+  const typed = item.price ?? context.typed[item.catalogItemId ?? -1];
+  if (typed != null) return result(typed, "manual");
 
   const book = findInBook(item);
   const learned = context.learned[priceKey(item)];
@@ -134,9 +133,6 @@ export function estimateItem(item: EstimableItem, context: PriceContext): Estima
     const rate = unitRate(quantity, { ...learned, pack: learned.pack ?? book?.pack });
     if (rate !== undefined) return result(rate, "bill");
   }
-
-  const typed = item.catalogItemId !== undefined && context.catalogPrices[item.catalogItemId];
-  if (typed) return result(typed, "manual");
 
   const bookRate = book && unitRate(quantity, book);
   if (bookRate !== undefined) return result(bookRate, "market");
@@ -150,36 +146,34 @@ export function looksWrong(line: BillLine): boolean {
   const seen = observePrice(line);
   const book = findInBook({ name: line.name });
   if (!seen || !book) return false;
-  const quantity = parseQuantity(line.quantity);
+  const quantity = quantityOf(line.quantity);
   const actual = unitRate(quantity, seen);
   const expected = unitRate(quantity, book);
   if (!actual || !expected) return false;
   return actual > expected * 4 || actual < expected / 4;
 }
 
-export interface MonthSummary {
-  monthKey: string;
+export interface MonthCosts {
   /** Whole list, at the prices expected before shopping. */
   estimated: number;
   /** Sum of bill totals, or null when no bill was added. */
-  actual: number | null;
-  /** Estimated cost of what is neither ticked nor on a bill. */
-  remaining: number;
+  paid: number | null;
+  /** Estimated cost of items not on any bill, split by whether they are ticked. */
+  toBuy: number;
+  boughtWithoutBill: number;
   /** List items found on bills: what was expected and what was paid. */
   matched: { estimated: number; paid: number; count: number };
   /** Paid for things that were not on the list. */
   extras: { paid: number; count: number };
+  /** ₹ paid per list item id. */
+  paidByItem: Map<number, number>;
 }
 
-export function summarizeMonth(
-  monthKey: string,
-  items: MonthlyItem[],
-  bills: Bill[],
-  context: PriceContext
-): MonthSummary {
+export function monthCosts(monthKey: string, items: MonthlyItem[], bills: Bill[], context: PriceContext): MonthCosts {
   const monthBills = bills.filter((bill) => bill.monthKey === monthKey);
   const itemIds = new Set(items.map((item) => item.id));
-  const billed = new Map<number, { paid: number; estimated?: number }>();
+  const paidByItem = new Map<number, number>();
+  const expectedByItem = new Map<number, number>();
   const extras = { paid: 0, count: 0 };
 
   for (const line of monthBills.flatMap((bill) => bill.lines)) {
@@ -188,48 +182,39 @@ export function summarizeMonth(
       extras.count += 1;
       continue;
     }
-    const entry = billed.get(line.itemId) ?? { paid: 0 };
-    entry.paid += line.amount;
-    entry.estimated ??= line.estimated;
-    billed.set(line.itemId, entry);
+    paidByItem.set(line.itemId, (paidByItem.get(line.itemId) ?? 0) + line.amount);
+    if (line.estimated !== undefined && !expectedByItem.has(line.itemId)) {
+      expectedByItem.set(line.itemId, line.estimated);
+    }
   }
 
   let estimated = 0;
-  let remaining = 0;
+  let toBuy = 0;
+  let boughtWithoutBill = 0;
   const matched = { estimated: 0, paid: 0, count: 0 };
   for (const item of items) {
-    const entry = billed.get(item.id);
     // Bills change future estimates, so a billed item keeps its original one.
-    const expected = entry?.estimated ?? estimateItem(item, context).total;
+    const expected = expectedByItem.get(item.id) ?? estimateItem(item, context).total;
+    const paid = paidByItem.get(item.id);
     estimated += expected;
-    if (entry) {
+    if (paid !== undefined) {
       matched.estimated += expected;
-      matched.paid += entry.paid;
+      matched.paid += paid;
       matched.count += 1;
-    } else if (!item.checked) {
-      remaining += expected;
+    } else if (item.checked) {
+      boughtWithoutBill += expected;
+    } else {
+      toBuy += expected;
     }
   }
 
   return {
-    monthKey,
     estimated,
-    actual: monthBills.length ? monthBills.reduce((sum, bill) => sum + bill.total, 0) : null,
-    remaining,
+    paid: monthBills.length ? monthBills.reduce((sum, bill) => sum + bill.total, 0) : null,
+    toBuy,
+    boughtWithoutBill,
     matched,
     extras,
+    paidByItem,
   };
 }
-
-/** Cloud wins, but bills it has not received yet are kept. */
-export function mergeBills(local: Bill[], cloud: Bill[], deletedIds: string[]): Bill[] {
-  const deleted = new Set(deletedIds);
-  const cloudIds = new Set(cloud.map((bill) => bill.id));
-  return [
-    ...cloud.map((bill) => ({ ...bill, synced: true })),
-    // Synced earlier but gone from the cloud: another phone deleted it.
-    ...local.filter((bill) => !cloudIds.has(bill.id) && !bill.synced),
-  ].filter((bill) => !deleted.has(bill.id));
-}
-
-export const formatRupees = (value: number) => `₹${Math.round(value).toLocaleString("en-IN")}`;

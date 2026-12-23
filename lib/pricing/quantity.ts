@@ -3,32 +3,32 @@
  * "500 gm", "2 x 500 g", "अर्धा", "पाव", "१ लिटर", "4", "1 packet".
  */
 
-export type QuantityKind = "mass" | "volume" | "count";
+export type PriceUnit = "kg" | "litre" | "piece";
 
-export interface ParsedQuantity {
-  kind: QuantityKind;
-  /** Total in kg, litres or pieces. */
+export interface Quantity {
+  unit: PriceUnit;
+  /** Total in that unit. */
   amount: number;
   /** How many packs that total is made of ("2 x 500 gm" is 2). */
   packs: number;
 }
 
-const UNITS: Record<string, { kind: QuantityKind; factor: number }> = {};
+const UNITS: Record<string, { unit: PriceUnit; factor: number }> = {};
 
-const addUnits = (kind: QuantityKind, factor: number, names: string) => {
+const addUnits = (unit: PriceUnit, factor: number, names: string) => {
   names.split(" ").forEach((name) => {
-    UNITS[name] = { kind, factor };
+    UNITS[name] = { unit, factor };
   });
 };
 
-addUnits("mass", 1, "kg kgs kilo kilos kilogram kilograms किलो किग्रा केजी");
-addUnits("mass", 0.001, "g gm gms gr grm gram grams ग्रॅम ग्राम ग्रा");
-addUnits("mass", 0.933, "सेर");
-addUnits("mass", 3.2, "gon");
-addUnits("mass", 14.5, "shep");
-addUnits("volume", 1, "l lt ltr ltrs litre litres liter liters लिटर लीटर ली");
-addUnits("volume", 0.001, "ml मिली एमएल");
-addUnits("count", 12, "dozen doz डझन डर्जन दर्जन");
+addUnits("kg", 1, "kg kgs kilo kilos kilogram kilograms किलो किग्रा केजी");
+addUnits("kg", 0.001, "g gm gms gr grm gram grams ग्रॅम ग्राम ग्रा");
+addUnits("kg", 0.933, "सेर");
+addUnits("kg", 3.2, "gon");
+addUnits("kg", 14.5, "shep");
+addUnits("litre", 1, "l lt ltr ltrs litre litres liter liters लिटर लीटर ली");
+addUnits("litre", 0.001, "ml मिली एमएल");
+addUnits("piece", 12, "dozen doz डझन डर्जन दर्जन");
 
 /** Fractions that mean kilos when written alone, as in "मैदा अर्धा". */
 const FRACTIONS: Record<string, number> = {
@@ -40,6 +40,7 @@ const FRACTIONS: Record<string, number> = {
   अर्ध: 0.5,
   आधा: 0.5,
   half: 0.5,
+  quarter: 0.25,
   पाऊण: 0.75,
   सव्वा: 1.25,
   दीड: 1.5,
@@ -56,34 +57,39 @@ const readNumber = (token: string) => {
   return bottom ? top / bottom : top;
 };
 
-export function parseQuantity(text?: string): ParsedQuantity {
+const SYMBOLS: Record<string, string> = { "½": "1/2", "¼": "1/4", "¾": "3/4" };
+
+/** Undefined when the text holds no quantity at all. */
+export function readQuantity(text?: string): Quantity | undefined {
   const tokens =
     toAsciiDigits(text ?? "")
       .toLowerCase()
       .replace(/(\d),(?=\d{3})/g, "$1")
+      .replace(/(\d*)\s*([½¼¾])/g, (_, whole, symbol) =>
+        whole ? String(Number(whole) + readNumber(SYMBOLS[symbol])) : SYMBOLS[symbol]
+      )
       .replace(/(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)/g, (_, a, b) => String(Number(a) + Number(b)))
       .match(/\d+\/\d+|\d*\.?\d+|[\p{L}\p{M}]+/gu) ?? [];
 
-  let measured: { kind: QuantityKind; amount: number } | null = null;
-  let pending: number | null = null;
+  let measured: { unit: PriceUnit; amount: number } | undefined;
+  let pending: number | undefined;
   let pendingIsFraction = false;
   let packs = 1;
+  let found = false;
 
-  const measure = (kind: QuantityKind, amount: number) => {
-    measured =
-      measured && measured.kind === kind
-        ? { kind, amount: measured.amount + amount }
-        : measured ?? { kind, amount };
-    pending = null;
+  const measure = (unit: PriceUnit, amount: number) => {
+    const before = measured?.unit === unit ? measured.amount : 0;
+    measured = { unit, amount: before + amount };
+    pending = undefined;
     pendingIsFraction = false;
   };
 
   // A number nobody claimed with a unit is a pack count, unless it was "half".
   const flush = () => {
-    if (pending === null) return;
-    if (pendingIsFraction) measure("mass", pending);
+    if (pending === undefined) return;
+    if (pendingIsFraction) measure("kg", pending);
     else packs *= pending;
-    pending = null;
+    pending = undefined;
   };
 
   for (const token of tokens) {
@@ -95,16 +101,19 @@ export function parseQuantity(text?: string): ParsedQuantity {
       pending = (pending ?? 1) * FRACTIONS[token];
       pendingIsFraction = true;
     } else if (token in UNITS) {
-      const unit = UNITS[token];
-      measure(unit.kind, (pending ?? 1) * unit.factor);
+      const { unit, factor } = UNITS[token];
+      measure(unit, (pending ?? 1) * factor);
+    } else {
+      continue;
     }
+    found = true;
   }
   flush();
 
-  const total = measured as { kind: QuantityKind; amount: number } | null;
-  return total
-    ? { kind: total.kind, amount: total.amount * packs, packs }
-    : { kind: "count", amount: packs, packs };
+  if (!found) return undefined;
+  return measured
+    ? { unit: measured.unit, amount: measured.amount * packs, packs }
+    : { unit: "piece", amount: packs, packs };
 }
 
 /** Pulls a pack size out of a printed product name: "TOOR DAL 1KG" gives "1kg". */

@@ -1,14 +1,17 @@
-import { GoogleGenerativeAI, Part, ResponseSchema, SchemaType } from "@google/generative-ai";
-import { getGeminiApiKey } from "@/services/gemini";
-import { packSizeFromName, parseQuantity } from "@/lib/pricing/quantity";
+import { packSizeFromName, readQuantity } from "@/lib/pricing/quantity";
 import { priceKey } from "@/lib/pricing/price-book";
 import type { BillLine } from "@/lib/pricing/bills";
 import type { MonthlyItem } from "@/types";
+import { getUserKey } from "./ai";
 
-/** Tried in order, so the scan keeps working when Google retires a model. */
-const MODELS = ["gemini-2.5-flash", "gemini-3.8-flash"];
-const MAX_IMAGE_SIDE = 2000;
-const MAX_UPLOAD_BYTES = 14 * 1024 * 1024; // Gemini rejects inline requests over 20 MB
+/** Vercel refuses requests over 4.5 MB, and base64 adds a third. */
+const MAX_TOTAL_BYTES = 3.2 * 1024 * 1024;
+/** Shorter side in pixels and JPEG quality, from best to smallest. */
+const SIZES = [
+  { side: 1600, quality: 0.8 },
+  { side: 1200, quality: 0.7 },
+  { side: 900, quality: 0.6 },
+];
 
 export interface ScannedBill {
   store: string;
@@ -17,48 +20,43 @@ export interface ScannedBill {
   lines: BillLine[];
 }
 
-export class BillScanError extends Error {}
+export class BillScanError extends Error {
+  constructor(message: string, readonly needsKey = false) {
+    super(message);
+  }
+}
 
-const SCHEMA: ResponseSchema = {
-  type: SchemaType.OBJECT,
-  properties: {
-    isBill: { type: SchemaType.BOOLEAN },
-    store: { type: SchemaType.STRING },
-    date: { type: SchemaType.STRING, description: "YYYY-MM-DD, empty if not printed" },
-    total: { type: SchemaType.NUMBER, description: "Final amount paid in rupees" },
-    lines: {
-      type: SchemaType.ARRAY,
-      items: {
-        type: SchemaType.OBJECT,
-        properties: {
-          name: { type: SchemaType.STRING },
-          packs: { type: SchemaType.NUMBER, description: "Number of packs; 1 for loose weighed goods" },
-          size: { type: SchemaType.STRING, description: "Size of one pack or the weighed amount: '500 gm', '1 litre'. Empty if unknown" },
-          amount: { type: SchemaType.NUMBER, description: "Rupees paid for the whole line" },
-          listNumber: { type: SchemaType.INTEGER, description: "Number of the matching shopping list entry, 0 if none" },
-        },
-        required: ["name", "packs", "size", "amount", "listNumber"],
-      },
-    },
-  },
-  required: ["isBill", "store", "date", "total", "lines"],
-};
+const isPdf = (file: Blob) => file.type === "application/pdf";
 
-const buildPrompt = (items: MonthlyItem[]) => `Read this grocery bill from an Indian shop (often Reliance Fresh, Reliance Smart or JioMart).
-Several images are pages or parts of the same bill: list an item that appears in two overlapping photos once.
+async function shrink(file: File, { side, quality }: (typeof SIZES)[number]): Promise<Blob> {
+  if (isPdf(file)) return file;
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new BillScanError(`Could not open ${file.name}. Use a JPG, PNG or PDF.`);
+  }
+  // Receipts are tall and thin, so the short side decides whether the print stays readable.
+  const { width, height } = bitmap;
+  const scale = Math.min(1, side / Math.min(width, height), (side * 3) / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+  if (!blob) throw new BillScanError("Could not prepare the photo. Try a smaller one.");
+  return blob;
+}
 
-Rules:
-- One entry per purchased product, in printed order. Skip subtotals, GST/CGST/SGST rows, savings, loyalty points, round-off and payment rows.
-- "amount" is what was actually paid for that line after its own discount, not the MRP and not the unit price.
-- "total" is the final payable amount after all discounts.
-- Copy numbers exactly as printed. Never invent an item or a price you cannot read.
-- Dates on Indian bills are day first (DD/MM/YYYY).
-- If this is not a shopping bill, set isBill to false and return no lines.
-
-Match each product to the family's shopping list below. The list is in Marathi with rough English names, the bill uses brand names: "SURF/WHEEL PWD" is व्हील पावडर, "TATA SALT" is मीठ. Match only when it is the same kind of product.
-
-Shopping list:
-${items.map((item, i) => `${i + 1}. ${item.marathiName} | ${item.name} | ${item.quantity || "-"}`).join("\n") || "(empty)"}`;
+/** Phone photos are 5 to 10 MB each. Uses the best quality that fits in one request. */
+export async function prepareBillFiles(files: File[]): Promise<Blob[]> {
+  for (const size of SIZES) {
+    const prepared = await Promise.all(files.map((file) => shrink(file, size)));
+    if (prepared.reduce((sum, file) => sum + file.size, 0) <= MAX_TOTAL_BYTES) return prepared;
+  }
+  throw new BillScanError("These files are too big together. Scan fewer pages at a time.");
+}
 
 const readBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -67,27 +65,6 @@ const readBase64 = (blob: Blob) =>
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
-
-/** Phone photos are 5-10 MB; this keeps the print readable at a tenth of that. */
-export async function prepareBillFile(file: File): Promise<Blob> {
-  if (file.type === "application/pdf") return file;
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new BillScanError(`Could not open ${file.name}. Use a JPG, PNG or PDF.`);
-  }
-  // Long receipts are tall and thin, so limit the area rather than only the height.
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.min(bitmap.width, bitmap.height), 5000 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-  if (!blob) throw new BillScanError("Could not prepare the photo. Try a smaller one.");
-  return blob;
-}
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -100,7 +77,7 @@ export const createLine = (line: Partial<BillLine> = {}): BillLine => ({
   ...line,
 });
 
-const localDate = (date = new Date()) =>
+export const localDate = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 const validDate = (text: unknown) =>
@@ -123,7 +100,7 @@ export function readScanResult(data: any, items: MonthlyItem[]): ScannedBill {
       const name = raw.name.trim();
       const packs = positive(raw.packs) || 1;
       const printedSize = typeof raw.size === "string" ? raw.size.trim() : "";
-      const size = parseQuantity(printedSize).kind !== "count" ? printedSize : packSizeFromName(name);
+      const size = (readQuantity(printedSize)?.unit ?? "piece") !== "piece" ? printedSize : packSizeFromName(name);
       const key = priceKey({ name });
       const item =
         items[Number(raw.listNumber) - 1] ?? items.find((candidate) => priceKey(candidate) === key);
@@ -146,49 +123,23 @@ export function readScanResult(data: any, items: MonthlyItem[]): ScannedBill {
   };
 }
 
-function explain(error: unknown): BillScanError {
-  if (error instanceof BillScanError) return error;
-  const status = (error as { status?: number })?.status;
-  const text = error instanceof Error ? error.message : "";
-  if (status === 429) return new BillScanError("Gemini's limit is used up for now. Try again in a few minutes.");
-  if (status === 403 || /API[_ ]key/i.test(text)) {
-    return new BillScanError("Gemini did not accept the API key. Check it in settings.");
-  }
-  if (status && status >= 500) return new BillScanError("Gemini is busy. Try again in a minute.");
-  if (error instanceof SyntaxError) return new BillScanError("The bill could not be read fully. Try again, or scan it in two photos.");
-  return new BillScanError("Could not reach Gemini. Check your internet and try again.");
-}
-
 export async function scanBill(files: Blob[], items: MonthlyItem[]): Promise<ScannedBill> {
-  const apiKey = getGeminiApiKey();
-  if (!apiKey) throw new BillScanError("Add a Gemini API key in settings to scan bills.");
-  if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
-    throw new BillScanError("These files are too big together. Scan fewer pages at a time.");
-  }
-
+  let response: Response;
   try {
-    const parts: Part[] = await Promise.all(
-      files.map(async (file) => ({ inlineData: { mimeType: file.type, data: await readBase64(file) } }))
-    );
-    const client = new GoogleGenerativeAI(apiKey);
-    for (let i = 0; ; i++) {
-      try {
-        const model = client.getGenerativeModel(
-          {
-            model: MODELS[i],
-            generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
-          },
-          { timeout: 90_000 }
-        );
-        const result = await model.generateContent([buildPrompt(items), ...parts]);
-        return readScanResult(JSON.parse(result.response.text()), items);
-      } catch (error) {
-        const retired = (error as { status?: number })?.status === 404;
-        if (!retired || i === MODELS.length - 1) throw error;
-      }
-    }
-  } catch (error) {
-    console.error("Bill scan failed:", error);
-    throw explain(error);
+    response = await fetch("/api/bill-scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey() },
+      body: JSON.stringify({
+        files: await Promise.all(files.map(async (file) => ({ mimeType: file.type, base64: await readBase64(file) }))),
+        items: items.map(({ marathiName, name, quantity }) => ({ marathiName, name, quantity })),
+      }),
+    });
+  } catch {
+    throw new BillScanError("No internet connection. Try again, or type the bill in.");
   }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new BillScanError(data?.error ?? "The bill could not be read. Try again.", response.status === 401);
+  }
+  return readScanResult(data, items);
 }
