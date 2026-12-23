@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { entries, expect, openApp, openCatalog, row, test, thisMonth } from "../fixtures";
+import { entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
@@ -32,7 +32,7 @@ const summary = (page: Page) => page.getByTestId("month-summary");
 const lines = (page: Page) => page.getByTestId("bill-line");
 
 async function upload(page: Page) {
-  await summary(page).getByRole("button", { name: "Add bill" }).click();
+  await page.getByRole("button", { name: "Scan bill" }).click();
   const photo = { name: "bill.png", mimeType: "image/png", buffer: await page.screenshot() };
   await page.getByTestId("bill-upload").setInputFiles([photo, photo]);
 }
@@ -54,7 +54,7 @@ test("a new list has an estimate before any price is typed", async ({ page }) =>
 
 test("a scanned bill ticks items, shows what was paid and teaches prices", async ({ page }) => {
   let sent: any;
-  await openApp(page, { ...list, "grocery-item-prices": { 1001: 100 } });
+  await openApp(page, { ...list, "grocery-item-prices": { 1001: 100 } }, "shopper");
   await page.route("**/api/bill-scan", (route) => {
     sent = route.request().postDataJSON();
     return route.fulfill({ json: SCAN });
@@ -67,13 +67,14 @@ test("a scanned bill ticks items, shows what was paid and teaches prices", async
   await expect(lines(page).nth(2).getByLabel("Item on your list")).toHaveValue("");
   await page.getByRole("button", { name: "Save bill" }).click();
 
-  await expect(page.getByTestId("progress")).toHaveText("2 of 3 bought");
+  await expect(page.getByTestId("progress")).toHaveText("2 of 3 picked");
   await expect(page.getByTestId("paid")).toHaveText("₹445");
   // Typed toor price was 100, so 200 + 61 was expected and 425 was paid.
   await expect(page.getByTestId("bill-difference")).toHaveText("₹164 more than estimated for 2 billed items.");
   await expect(entries(page).filter({ hasText: "Toor Dal" }).getByTestId("item-price")).toHaveText("₹360");
 
   // Next month starts from the bill: 180 a kilo, not the older typed 100.
+  await switchRole(page, "List Maker");
   await page.getByTestId("new-month").click();
   await page.getByTestId("empty-list").getByRole("button", { name: /^Copy/ }).click();
   await entries(page).filter({ hasText: "Toor Dal" }).getByRole("button").click();
@@ -82,7 +83,7 @@ test("a scanned bill ticks items, shows what was paid and teaches prices", async
 });
 
 test("bills, their photos and the trend survive a reload, and deleting un-learns", async ({ page }) => {
-  await openApp(page, list);
+  await openApp(page, list, "shopper");
   await scanAndSave(page);
   await page.reload();
   await summary(page).getByRole("button", { name: "Bills" }).click();
@@ -99,8 +100,8 @@ test("bills, their photos and the trend survive a reload, and deleting un-learns
 });
 
 test("a bill can be typed in, and closing it by mistake asks first", async ({ page }) => {
-  await openApp(page, list);
-  await summary(page).getByRole("button", { name: "Add bill" }).click();
+  await openApp(page, list, "shopper");
+  await page.getByRole("button", { name: "Scan bill" }).click();
   await page.getByRole("button", { name: "Type it in" }).click();
   await expect(lines(page)).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Save bill" })).toBeDisabled();
@@ -116,19 +117,20 @@ test("a bill can be typed in, and closing it by mistake asks first", async ({ pa
   await expect(page.getByTestId("check-bill")).toContainText("An item may be missing");
   await page.getByRole("button", { name: "Save bill" }).click();
   await expect(page.getByTestId("paid")).toHaveText("₹400");
-  await expect(page.getByTestId("progress")).toHaveText("2 of 3 bought");
+  await expect(page.getByTestId("progress")).toHaveText("2 of 3 picked");
 });
 
 test("the budget counts money paid plus what is left to buy", async ({ page }) => {
   await openApp(page, list);
   await page.getByLabel("Budget for the month").fill("500");
   await expect(page.getByTestId("budget-left")).toHaveText("₹103 left");
+  await switchRole(page, "Shopper");
   await scanAndSave(page);
-  await expect(page.getByTestId("budget-left")).toHaveText("₹33 left"); // 500 - 445 - 22.5
+  await expect(page.getByTestId("budget-left")).toHaveText("₹33 left in the budget"); // 500 - 445 - 22.5
 });
 
 test("without an AI key the scan says so and typing still works", async ({ page }) => {
-  await openApp(page, list);
+  await openApp(page, list, "shopper");
   await upload(page);
   await expect(page.getByTestId("add-bill").getByRole("alert")).toContainText("Gemini API key");
   await expect(page.getByRole("button", { name: "Type it in" })).toBeVisible();
@@ -140,7 +142,7 @@ test("a photo that is not a bill is explained", async ({ page }) => {
   await page.route("**/api/bill-scan", (route) =>
     route.fulfill({ json: { isBill: false, store: "", date: "", total: 0, lines: [] } })
   );
-  await openApp(page, list);
+  await openApp(page, list, "shopper");
   await upload(page);
   await expect(page.getByTestId("add-bill").getByRole("alert")).toContainText("No bill items found");
 });
@@ -153,14 +155,14 @@ test("the scan endpoint refuses anything but photos and PDFs", async ({ request 
 });
 
 test("bills reach the other phone, and a delete does too", async ({ page, cloud, browser }) => {
-  await openApp(page, list);
+  await openApp(page, list, "shopper");
   await scanAndSave(page);
   await expect.poll(() => cloud.tables.bills.length).toBe(1);
 
   const other = await browser.newContext();
   await cloud.connect(other);
   const phone = await other.newPage();
-  await openApp(phone);
+  await openApp(phone, {}, "shopper");
   await expect(phone.getByTestId("paid")).toHaveText("₹445");
   await summary(phone).getByRole("button", { name: "Bills" }).click();
   await phone.getByTestId("bill-row").getByRole("button").first().click();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Copy, Eraser, MoreHorizontal, Plus, ScanLine, Share2, Trash2 } from "lucide-react";
 import { GroceryItem, MonthlyItem, TotalOf } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,11 +9,13 @@ import { useCatalog } from "@/hooks/useCatalog";
 import { useCloudSync } from "@/hooks/useCloudSync";
 import { useItemPrices } from "@/hooks/useItemPrices";
 import { useMonthlyLists } from "@/hooks/useMonthlyLists";
+import { Role, useRole } from "@/hooks/useRole";
 import { monthKey, monthLabel } from "@/lib/months";
 import { Bill, PriceContext, estimateItem, monthCosts, typedKey } from "@/lib/pricing/bills";
 import { priceUnit } from "@/lib/pricing/line-total";
 import { rememberQuantity } from "@/lib/quantities";
 import { shareList } from "@/lib/share-list";
+import { formatRupees } from "@/lib/utils";
 import AddBillSheet from "@/components/billing/AddBillSheet";
 import BillHistorySheet from "@/components/billing/BillHistorySheet";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -25,6 +27,7 @@ import { Logo } from "@/components/Logo";
 import MonthlyList from "@/components/MonthlyList";
 import MonthSelector from "@/components/MonthSelector";
 import MonthSummary from "@/components/MonthSummary";
+import RoleScreen from "@/components/RoleScreen";
 import SettingsSheet from "@/components/SettingsSheet";
 import Toast, { ToastMessage } from "@/components/Toast";
 import { Button } from "@/components/ui/Button";
@@ -32,19 +35,51 @@ import { Sheet } from "@/components/ui/Sheet";
 
 export default function HomePage() {
   const { isAuthenticated, isLoading } = useAuth();
-  if (isLoading) {
+  const [role, setRole, roleLoaded] = useRole();
+  const [switching, setSwitching] = useState(false);
+
+  // Locking the app also forgets the role, so the next person chooses again.
+  useEffect(() => {
+    if (isLoading || isAuthenticated) return;
+    setRole(null);
+    setSwitching(false);
+  }, [isLoading, isAuthenticated, setRole]);
+
+  if (isLoading || !roleLoaded) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center">
         <Logo className="h-24 w-24" />
       </div>
     );
   }
-  return isAuthenticated ? <Basket /> : <LoginScreen />;
+  if (!isAuthenticated) return <LoginScreen />;
+  return (
+    <>
+      {(!role || switching) && (
+        <RoleScreen
+          onChoose={(next) => {
+            setRole(next);
+            setSwitching(false);
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
+      {/* Stays mounted while switching, so a sync that is running can finish. */}
+      {role && <Basket role={role} hidden={switching} onSwitchRole={() => setSwitching(true)} />}
+    </>
+  );
 }
 
 const newId = () => Date.now() + Math.random();
 
-function Basket() {
+interface BasketProps {
+  role: Role;
+  hidden: boolean;
+  onSwitchRole: () => void;
+}
+
+function Basket({ role, hidden, onSwitchRole }: BasketProps) {
+  const shopping = role === "shopper";
   const [month, setMonth] = useState(() => monthKey(new Date()));
   const [panel, setPanel] = useState<"catalog" | "settings" | "month" | "add-bill" | "bills" | null>(null);
   const [openItemId, setOpenItemId] = useState<number | null>(null);
@@ -166,19 +201,28 @@ function Basket() {
     setConfirm(null);
   };
 
-  if (!ready) return null;
+  if (!ready || hidden) return null;
 
   return (
-    <div className="pb-32 lg:pb-12">
-      <Header syncStatus={sync.status} onOpenSettings={() => setPanel("settings")} />
+    <div data-testid={`${role}-view`} className="animate-fade-in pb-32 lg:pb-12">
+      <Header
+        syncStatus={sync.status}
+        onOpenSettings={() => setPanel("settings")}
+        role={role}
+        onSwitchRole={onSwitchRole}
+      />
       <MonthSelector
         months={monthKeys}
         selected={month}
         onSelect={setMonth}
-        onAdd={(key) => {
-          months.createMonth(key);
-          setMonth(key);
-        }}
+        onAdd={
+          shopping
+            ? undefined
+            : (key) => {
+                months.createMonth(key);
+                setMonth(key);
+              }
+        }
       />
 
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
@@ -188,18 +232,20 @@ function Basket() {
               <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">{monthName}</h2>
               {items.length > 0 && (
                 <p data-testid="progress" className="text-lg text-muted">
-                  {boughtCount} of {items.length} bought
+                  {boughtCount} of {items.length} {shopping ? "picked" : "bought"}
                 </p>
               )}
             </div>
-            <Button
-              variant="primary"
-              className="hidden lg:inline-flex"
-              onClick={() => setPanel("catalog")}
-              data-testid="add-items-desktop"
-            >
-              <Plus className="h-5 w-5" /> Add items
-            </Button>
+            {!shopping && (
+              <Button
+                variant="primary"
+                className="hidden lg:inline-flex"
+                onClick={() => setPanel("catalog")}
+                data-testid="add-items-desktop"
+              >
+                <Plus className="h-5 w-5" /> Add items
+              </Button>
+            )}
             <Button size="icon" aria-label="Month options" onClick={() => setPanel("month")}>
               <MoreHorizontal className="h-5 w-5" />
             </Button>
@@ -214,7 +260,9 @@ function Basket() {
                 />
               </div>
               <MonthlyList
+                role={role}
                 items={items}
+                isPaid={(item) => costs.paidByItem.has(item.id)}
                 totalOf={totalOf}
                 onToggle={(item) => months.updateItem(month, item.id, { checked: !item.checked })}
                 onOpen={(item) => setOpenItemId(item.id)}
@@ -224,14 +272,20 @@ function Basket() {
             <div data-testid="empty-list" className="rounded-2xl bg-surface px-6 py-10">
               <p className="text-2xl font-bold">यादी अजून रिकामी आहे</p>
               <p className="mt-1 max-w-md text-lg text-muted">
-                Nothing on the list for {monthName} yet. Add items from the catalog
-                {previous ? ", or start from last time." : "."}
+                Nothing on the list for {monthName} yet.{" "}
+                {shopping
+                  ? "Items show up here as soon as the List Maker adds them."
+                  : `Add items from the catalog${previous ? ", or start from last time." : "."}`}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button variant="primary" onClick={() => setPanel("catalog")}>
+                <Button
+                  variant={shopping ? "secondary" : "primary"}
+                  className={shopping ? "bg-raised" : undefined}
+                  onClick={() => setPanel("catalog")}
+                >
                   <Plus className="h-5 w-5" /> Add items
                 </Button>
-                {previous && (
+                {previous && !shopping && (
                   <Button className="bg-raised" onClick={copyPrevious}>
                     <Copy className="h-4 w-4" /> Copy {monthLabel(previous, "short")} ({copyable.length})
                   </Button>
@@ -243,6 +297,7 @@ function Basket() {
 
         <aside className="mt-8 space-y-4 lg:mt-0">
           <MonthSummary
+            role={role}
             costs={costs}
             budget={data.totalBudget}
             onBudget={(budget) => months.setBudget(month, budget)}
@@ -253,15 +308,23 @@ function Basket() {
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
-        <Button
-          variant="primary"
-          size="lg"
-          className="mx-auto flex w-full max-w-md"
-          onClick={() => setPanel("catalog")}
-          data-testid="add-items"
-        >
-          <Plus className="h-6 w-6" /> Add items
-        </Button>
+        <div className="mx-auto flex max-w-md items-center gap-4">
+          <p className="min-w-0 flex-1 leading-tight">
+            <span className="block text-muted">{shopping ? "In cart, approx" : "Approx total"}</span>
+            <span data-testid="bar-total" className="block text-2xl font-extrabold leading-tight">
+              {formatRupees(shopping ? costs.boughtWithoutBill : costs.estimated)}
+            </span>
+          </p>
+          {shopping ? (
+            <Button variant="primary" size="lg" onClick={() => setPanel("add-bill")}>
+              <ScanLine className="h-6 w-6" /> Scan bill
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" onClick={() => setPanel("catalog")} data-testid="add-items">
+              <Plus className="h-6 w-6" /> Add items
+            </Button>
+          )}
+        </div>
       </div>
 
       {panel === "catalog" && (
@@ -327,38 +390,44 @@ function Basket() {
       )}
       <Sheet open={panel === "month"} onClose={() => setPanel(null)} title={monthName} testId="month-options">
         <div className="space-y-2">
-          <Button className="w-full" onClick={() => setPanel("add-bill")}>
-            <ScanLine className="h-4 w-4" /> Add a bill
-          </Button>
+          {shopping && (
+            <Button className="w-full" onClick={() => setPanel("catalog")}>
+              <Plus className="h-4 w-4" /> Add items
+            </Button>
+          )}
           <Button className="w-full" disabled={!items.length} onClick={() => shareList(month, data, totalOf)}>
             <Share2 className="h-4 w-4" /> Share list
           </Button>
-          <Button className="w-full" disabled={!copyable.length} onClick={copyPrevious}>
-            <Copy className="h-4 w-4" />
-            {previous ? `Copy ${copyable.length} missing items from ${monthLabel(previous, "short")}` : "Copy last month"}
-          </Button>
-          <Button
-            className="w-full"
-            variant="danger"
-            disabled={!items.length}
-            onClick={() => {
-              setPanel(null);
-              setConfirm("clear");
-            }}
-          >
-            <Eraser className="h-4 w-4" /> Clear list
-          </Button>
-          <Button
-            className="w-full"
-            variant="danger"
-            disabled={!lists[month]}
-            onClick={() => {
-              setPanel(null);
-              setConfirm("delete");
-            }}
-          >
-            <Trash2 className="h-4 w-4" /> Delete month
-          </Button>
+          {!shopping && (
+            <>
+              <Button className="w-full" disabled={!copyable.length} onClick={copyPrevious}>
+                <Copy className="h-4 w-4" />
+                {previous ? `Copy ${copyable.length} missing items from ${monthLabel(previous, "short")}` : "Copy last month"}
+              </Button>
+              <Button
+                className="w-full"
+                variant="danger"
+                disabled={!items.length}
+                onClick={() => {
+                  setPanel(null);
+                  setConfirm("clear");
+                }}
+              >
+                <Eraser className="h-4 w-4" /> Clear list
+              </Button>
+              <Button
+                className="w-full"
+                variant="danger"
+                disabled={!lists[month]}
+                onClick={() => {
+                  setPanel(null);
+                  setConfirm("delete");
+                }}
+              >
+                <Trash2 className="h-4 w-4" /> Delete month
+              </Button>
+            </>
+          )}
         </div>
       </Sheet>
 
