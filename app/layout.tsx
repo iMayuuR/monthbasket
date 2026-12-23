@@ -1,56 +1,51 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Mukta } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Mukta is drawn for Devanagari and Latin together, so Marathi and English names match.
+const mukta = Mukta({
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-mukta",
+});
 
 export const metadata: Metadata = {
-  title: "MonthBasket - Smart Grocery Planner",
-  description: "Organize your monthly grocery shopping with AI-powered categorization",
-  keywords: ["grocery", "shopping", "list", "monthly", "planner", "marathi", "ai", "categorization"],
-  icons: {
-    icon: "/favicon.png",
-    apple: "/icon-512.png",
-    shortcut: "/favicon.png",
-  },
+  title: "MonthBasket",
+  description: "The family's monthly grocery list, in Marathi and English",
   manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "MonthBasket",
-    startupImage: [
-      {
-        url: "/splash.png",
-        media: "(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)",
-      },
-      {
-        url: "/splash.png",
-        media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)",
-      },
-      {
-        url: "/splash.png",
-        media: "(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3)",
-      },
-      {
-        url: "/splash.png",
-        media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)",
-      },
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
     ],
+    apple: "/apple-touch-icon.png",
   },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "MonthBasket" },
 };
 
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  themeColor: "#6366f1",
+  viewportFit: "cover",
+  themeColor: "#000000",
 };
+
+// Runs before the first paint, so the page never flashes the wrong theme.
+const themeScript = `(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", dark);
+})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased overflow-x-hidden`}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className={`${mukta.variable} font-sans`}>
         <Providers>{children}</Providers>
       </body>
     </html>

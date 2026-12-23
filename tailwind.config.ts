@@ -1,43 +1,31 @@
 import type { Config } from "tailwindcss";
 
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  // The theme button sets this class. Without it, `dark:` follows the phone's setting instead.
+  darkMode: "class",
+  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
-    screens: {
-      'xs': '475px',
-      'sm': '640px',
-      'md': '768px',
-      'lg': '1024px',
-      'xl': '1280px',
-      '2xl': '1536px',
-    },
     extend: {
       colors: {
-        primary: {
-          50: "#faf5ff",
-          100: "#f3e8ff",
-          200: "#e9d5ff",
-          300: "#d8b4fe",
-          400: "#c084fc",
-          500: "#a855f7",
-          600: "#9333ea",
-          700: "#7c3aed",
-          800: "#6b21a8",
-          900: "#581c87",
-        },
+        bg: token("bg"),
+        surface: token("surface"),
+        raised: token("raised"),
+        line: token("line"),
+        ink: token("ink"),
+        muted: token("muted"),
+        accent: { DEFAULT: token("accent"), ink: token("accent-ink"), soft: token("accent-soft") },
+        danger: { DEFAULT: token("danger"), soft: token("danger-soft") },
+      },
+      fontFamily: { sans: ["var(--font-mukta)", "system-ui", "sans-serif"] },
+      keyframes: {
+        "sheet-in": { from: { transform: "translateY(24px)", opacity: "0" } },
+        "fade-in": { from: { opacity: "0" } },
       },
       animation: {
-        "float": "float 3s ease-in-out infinite",
-      },
-      keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-10px)" },
-        },
+        "sheet-in": "sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "fade-in": "fade-in 160ms ease-out",
       },
     },
   },
