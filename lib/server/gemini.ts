@@ -1,6 +1,6 @@
 import "server-only";
 
-// gemini-2.5-flash stays as a second choice in case a key has no access to the first.
+// gemini-2.5-flash stays as a second choice in case a key has no access to the first, or the first is busy.
 const MODELS = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-2.5-flash"].filter(
   (model): model is string => Boolean(model)
 );
@@ -34,6 +34,7 @@ export async function generateJson<T>({ prompt, schema, userKey, files = [] }: G
     ...files.map((file) => ({ inline_data: { mime_type: file.mimeType, data: file.base64 } })),
   ];
 
+  let busy = false;
   for (const model of MODELS) {
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -49,6 +50,10 @@ export async function generateJson<T>({ prompt, schema, userKey, files = [] }: G
       }
     );
     if (response.status === 404) continue;
+    if (response.status === 503) {
+      busy = true;
+      continue;
+    }
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       console.error("Gemini error:", response.status, body?.error?.message);
@@ -68,5 +73,6 @@ export async function generateJson<T>({ prompt, schema, userKey, files = [] }: G
       throw new AiError("Gemini sent an answer the app could not read. Try again.", 502);
     }
   }
+  if (busy) throw new AiError("Gemini is busy right now. Try again in a minute.", 502);
   throw new AiError("No Gemini model is available for this key.", 502);
 }
