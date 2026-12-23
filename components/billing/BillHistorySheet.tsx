@@ -22,7 +22,7 @@ interface BillHistorySheetProps {
 
 const MONTHS_SHOWN = 6;
 const ESTIMATED = "bg-[#7c5cd6] dark:bg-[#9085e9]";
-const PAID = "bg-[#0e8a45] dark:bg-[#1fa35a]";
+const PAID = "bg-accent";
 
 const dayLabel = (date: string) =>
   new Date(`${date}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
