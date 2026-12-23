@@ -217,8 +217,8 @@ test.describe('rice by the गोण', () => {
     }
   });
 
-  test('is a guess until a bill or a typed price gives the real one', () => {
-    expect(estimateItem(rice, NO_PRICES).source).toBe('guess');
+  test('costs what the family pays until a bill says otherwise', () => {
+    expect(estimateItem(rice, NO_PRICES)).toMatchObject({ total: 3800, source: 'market', unit: 'गोण' });
     const itemKey = priceKey(rice);
     const learned = learnPrices([
       { id: 'b', monthKey: '2026-12', store: '', date: '2026-12-01', total: 1600, createdAt: '',
@@ -226,5 +226,14 @@ test.describe('rice by the गोण', () => {
     ]);
     expect(estimateItem(rice, { learned, typed: {} })).toMatchObject({ total: 3200, source: 'bill', unit: 'गोण' });
     expect(estimateItem({ ...rice, quantity: '1 kg' }, { learned, typed: {} }).total).toBeLessThan(200);
+  });
+
+  test('a bill in kg does not replace the sack price', () => {
+    const itemKey = priceKey(rice);
+    const learned = learnPrices([
+      { id: 'b', monthKey: '2026-12', store: '', date: '2026-12-01', total: 300, createdAt: '',
+        lines: [{ id: 'l', name: 'Rice', quantity: '5 kg', amount: 300, itemKey }] },
+    ]);
+    expect(estimateItem(rice, { learned, typed: {} }).total).toBe(3800);
   });
 });

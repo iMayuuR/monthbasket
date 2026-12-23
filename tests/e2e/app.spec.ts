@@ -69,7 +69,7 @@ test.describe("choosing items", () => {
     await rice.getByRole("button").first().click();
     await rice.getByRole("button").first().click();
     await expect(page.getByRole("group", { name: "Quantity" })).not.toContainText("kg");
-    await expect(page.getByTestId("price-source")).toContainText("rough guess");
+    await expect(page.getByTestId("price-source")).toContainText("₹1900");
     await page.getByLabel("Price for 1 गोण").fill("1500");
     await page.getByRole("button", { name: "2 गोण" }).click();
     await expect(page.getByTestId("item-total")).toContainText("₹3,000");

@@ -143,13 +143,15 @@ export function estimateItem(item: EstimableItem, context: PriceContext): Estima
 
   const book = findInBook(item);
   const learned = context.learned[priceKey(item)];
-  if (learned) {
+  // A known sack price beats one worked out from a bill's price per kg.
+  const sackFromBook = quantity.unit === "गोण" && !learned?.perSack && book?.perSack;
+  if (learned && !sackFromBook) {
     const rate = unitRate(quantity, { ...learned, pack: learned.pack ?? book?.pack });
     if (rate !== undefined) return result(rate, quantity.unit === "गोण" && !learned.perSack ? "guess" : "bill");
   }
 
   const bookRate = book && unitRate(quantity, book);
-  if (bookRate !== undefined) return result(bookRate, quantity.unit === "गोण" ? "guess" : "market");
+  if (bookRate !== undefined) return result(bookRate, quantity.unit === "गोण" && !book?.perSack ? "guess" : "market");
 
   const guess = categoryPrice(item.category);
   return result(unitRate(quantity, guess) ?? 0, "guess");

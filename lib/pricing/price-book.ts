@@ -14,7 +14,7 @@ export interface UnitPrice {
   perPack?: number;
   /** Size of one pack in kg or litres. */
   pack?: number;
-  /** ₹ per गोण (sack), known only from a bill written in sacks. */
+  /** ₹ per गोण (sack). */
   perSack?: number;
 }
 
@@ -35,7 +35,8 @@ const piece = (key: string, perPack: number, aliases: string): BookEntry => ({
 
 const BOOK: BookEntry[] = [
   // Grains and flours
-  loose("rice", 60, 1, "rice|तांदूळ|तांदुळ|चावल|kolam|sona masoori"),
+  // The sack price is what the family pays, Dec 2026.
+  { ...loose("rice", 60, 1, "rice|तांदूळ|तांदुळ|चावल|kolam|sona masoori"), perSack: 1900 },
   loose("basmati", 130, 1, "basmati|basmati rice|बासमती|बासमती तांदूळ"),
   loose("rice-flour", 60, 0.5, "rice flour|तांदळाचे पीठ|तांदूळ पीठ"),
   loose("wheat", 38, 1, "wheat|गहू|गेहूं"),
