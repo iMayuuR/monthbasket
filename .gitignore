@@ -60,3 +60,6 @@ playwright-results.xml
 !manifest.json
 !next.config.js
 !vercel.json
+
+# Schema the deploy needs
+!supabase/migrations/*.sql

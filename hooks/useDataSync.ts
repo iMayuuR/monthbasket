@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "./useAuth";
+import type { Bill } from "@/lib/pricing/bills";
 
 export function useDataSync() {
   const { isAuthenticated } = useAuth();
@@ -170,6 +171,46 @@ export function useDataSync() {
     };
   }, [isAuthenticated, userId]);
 
+  // Bills: one row each. Every call reports failure so the caller can retry later.
+  const loadBillsFromCloud = useCallback(async (): Promise<Bill[] | null> => {
+    if (!isAuthenticated || !supabase) return null;
+    const { data, error } = await supabase.from("bills").select("data").eq("user_id", userId);
+    if (error) {
+      console.error("Load bills error:", error);
+      return null;
+    }
+    return data.map((row) => row.data as Bill);
+  }, [isAuthenticated, userId]);
+
+  const saveBillToCloud = useCallback(async (bill: Bill): Promise<boolean> => {
+    if (!isAuthenticated || !supabase) return false;
+    const { error } = await supabase.from("bills").upsert(
+      { user_id: userId, id: bill.id, month_key: bill.monthKey, data: bill, updated_at: new Date().toISOString() },
+      { onConflict: "user_id,id" }
+    );
+    if (error) console.error("Save bill error:", error);
+    return !error;
+  }, [isAuthenticated, userId]);
+
+  const deleteBillFromCloud = useCallback(async (id: string): Promise<boolean> => {
+    if (!isAuthenticated || !supabase) return false;
+    const { error } = await supabase.from("bills").delete().eq("user_id", userId).eq("id", id);
+    if (error) console.error("Delete bill error:", error);
+    return !error;
+  }, [isAuthenticated, userId]);
+
+  const subscribeToBills = useCallback((onUpdate: () => void) => {
+    const client = supabase;
+    if (!isAuthenticated || !client) return () => {};
+    const channel = client
+      .channel("public:bills")
+      .on("postgres_changes", { event: "*", schema: "public", table: "bills" }, onUpdate)
+      .subscribe();
+    return () => {
+      client.removeChannel(channel);
+    };
+  }, [isAuthenticated]);
+
   return {
     isSyncing,
     lastSyncTime,
@@ -181,5 +222,9 @@ export function useDataSync() {
     loadCatalogFromCloud,
     loadPricesFromCloud,
     subscribeToChanges,
+    loadBillsFromCloud,
+    saveBillToCloud,
+    deleteBillFromCloud,
+    subscribeToBills,
   };
 }
