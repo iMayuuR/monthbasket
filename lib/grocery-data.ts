@@ -81,8 +81,11 @@ export function loadOverlay(): CatalogOverlay {
 }
 
 export function applyOverlay(overlay: CatalogOverlay): GroceryItem[] {
-  const base = BASE_GROCERY_ITEMS.map((item): CatalogEntry => overlay[item.id] ?? item);
   const custom = Object.values(overlay).filter((item) => !isBaseItem(item.id));
+  // The family may have added an item before it became a built-in one. Theirs is kept.
+  const base = BASE_GROCERY_ITEMS.map((item): CatalogEntry => overlay[item.id] ?? item).filter(
+    (item) => !custom.some((own) => sameItem(own, item))
+  );
   return [...base, ...custom].filter((item) => !item.hidden);
 }
 

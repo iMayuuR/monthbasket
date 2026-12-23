@@ -48,26 +48,44 @@ test.describe("choosing items", () => {
   test("a typed quantity is used even while searching", async ({ page }) => {
     await openApp(page);
     await openCatalog(page);
-    await page.getByLabel("Search items").fill("rice");
-    await row(page, "Rice").getByRole("button").first().click();
-    await row(page, "Rice").getByRole("button").first().click();
+    await page.getByLabel("Search items").fill("wheat");
+    await row(page, "Wheat").getByRole("button").first().click();
+    await row(page, "Wheat").getByRole("button").first().click();
     await page.getByLabel("Other quantity").fill("7 kg");
     await page.getByRole("button", { name: "Set", exact: true }).click();
-    await expect(row(page, "Rice")).toContainText("7 kg");
+    await expect(row(page, "Wheat")).toContainText("7 kg");
 
     // The family's choice becomes the usual quantity.
     await page.getByTestId("item-sheet").getByRole("button", { name: "Done" }).click();
-    await page.getByRole("button", { name: "Remove तांदूळ" }).click();
-    await expect(row(page, "Rice")).toContainText("7 kg");
+    await page.getByRole("button", { name: "Remove गहू" }).click();
+    await expect(row(page, "Wheat")).toContainText("7 kg");
+  });
+
+  test("rice is bought by the गोण, with its own price", async ({ page }) => {
+    await openApp(page, { "user-quantity-preferences": { "तांदूळ": ["5 kg"] }, "grocery-item-prices": { "1": 60 } });
+    await openCatalog(page);
+    const rice = page.getByTestId("catalog-item-1");
+    await expect(rice).toContainText("1 गोण");
+    await rice.getByRole("button").first().click();
+    await rice.getByRole("button").first().click();
+    await expect(page.getByRole("group", { name: "Quantity" })).not.toContainText("kg");
+    await expect(page.getByTestId("price-source")).toContainText("rough guess");
+    await page.getByLabel("Price for 1 गोण").fill("1500");
+    await page.getByRole("button", { name: "2 गोण" }).click();
+    await expect(page.getByTestId("item-total")).toContainText("₹3,000");
+    await page.getByLabel("Other quantity").fill("5 kg");
+    await page.getByRole("button", { name: "Set", exact: true }).click();
+    await expect(page.getByLabel("Price for 1 kg")).toHaveValue("");
+    await expect(page.getByTestId("item-total")).toContainText("₹300");
   });
 
   test("an unknown name can be added as a new item", async ({ page }) => {
     await openApp(page);
     await openCatalog(page);
-    await page.getByLabel("Search items").fill("पनीर");
+    await page.getByLabel("Search items").fill("टोफू");
     await page.getByTestId("add-custom-item").click();
-    await expect(page.getByLabel("Marathi name")).toHaveValue("पनीर");
-    await page.getByLabel("English name").fill("Paneer");
+    await expect(page.getByLabel("Marathi name")).toHaveValue("टोफू");
+    await page.getByLabel("English name").fill("Tofu");
     await page.getByLabel("Category").selectOption("Dairy");
     await page.getByLabel("Usual quantity").fill("200 gm");
     await page.getByRole("button", { name: "Save" }).click();
@@ -75,7 +93,7 @@ test.describe("choosing items", () => {
     await page.reload();
     await expect(entries(page)).toContainText("200 gm");
     await openCatalog(page);
-    await expect(row(page, "Paneer")).toBeVisible();
+    await expect(row(page, "Tofu")).toBeVisible();
   });
 
   test("edits to built-in items and deletions survive a reload", async ({ page }) => {
@@ -100,7 +118,7 @@ test.describe("the month's list", () => {
       [thisMonth()]: {
         items: [
           { id: 1, catalogItemId: 2, marathiName: "तूरडाळ", name: "Toor Dal", category: "Pulses", quantity: "500 gm", price: 170, checked: false, addedAt: "2026-12-01T00:00:00.000Z" },
-          { id: 2, catalogItemId: 1, marathiName: "तांदूळ", name: "Rice", category: "Grains", quantity: "5 kg", price: 60, checked: false, addedAt: "2026-12-01T00:00:01.000Z" },
+          { id: 2, catalogItemId: 9, marathiName: "गहू", name: "Wheat", category: "Grains", quantity: "5 kg", price: 60, checked: false, addedAt: "2026-12-01T00:00:01.000Z" },
         ],
       },
     },
@@ -120,20 +138,20 @@ test.describe("the month's list", () => {
 
   test("price is remembered for the item", async ({ page }) => {
     await openApp(page, list);
-    await entries(page).filter({ hasText: "Rice" }).getByRole("button").click();
+    await entries(page).filter({ hasText: "Wheat" }).getByRole("button").click();
     await page.getByLabel("Price for 1 kg").fill("80");
     await expect(page.getByTestId("item-total")).toContainText("₹400");
     await page.getByTestId("item-sheet").getByRole("button", { name: "Done" }).click();
     await page.getByTestId("new-month").click();
     await openCatalog(page);
-    await row(page, "Rice").getByRole("button").first().click();
+    await row(page, "Wheat").getByRole("button").first().click();
     await page.getByTestId("catalog").getByRole("button", { name: "Done" }).click();
     await expect(page.getByTestId("month-total")).toHaveText("₹400");
   });
 
   test("removing and clearing can be undone", async ({ page }) => {
     await openApp(page, list);
-    await entries(page).filter({ hasText: "Rice" }).getByRole("button").click();
+    await entries(page).filter({ hasText: "Wheat" }).getByRole("button").click();
     await page.getByTestId("remove-item").click();
     await expect(entries(page)).toHaveCount(1);
     await page.getByTestId("toast").getByRole("button", { name: "Undo" }).click();
@@ -218,12 +236,12 @@ test.describe("cloud sync", () => {
     const old = (id: number, marathi_name: string, english_name: string) => ({
       id, user_id: "default_user", marathi_name, english_name, category: "Dairy", typical_quantity: "200 gm",
     });
-    cloud.tables.catalog = [old(501, "मीठ - 1 kg", "Sweet"), old(502, "पनीर", "Paneer"), old(503, "तांदूळ", "Rice")];
+    cloud.tables.catalog = [old(501, "मीठ - 1 kg", "Sweet"), old(502, "टोफू", "Tofu"), old(503, "तांदूळ", "Rice")];
     await openApp(page);
-    await expect.poll(() => cloud.tables.catalog.map((r) => [r.english_name, Boolean(r.item_id)])).toEqual([["Paneer", true]]);
+    await expect.poll(() => cloud.tables.catalog.map((r) => [r.english_name, Boolean(r.item_id)])).toEqual([["Tofu", true]]);
     await openCatalog(page);
-    await expect(row(page, "Paneer")).toHaveCount(1);
-    await expect(row(page, "Rice")).toHaveCount(1);
+    await expect(row(page, "Tofu")).toHaveCount(1);
+    await expect(row(page, "तांदूळ")).toHaveCount(1);
   });
 });
 
@@ -256,10 +274,10 @@ test.describe("AI", () => {
     await openApp(page);
     await openCatalog(page);
     await page.getByTestId("add-custom-item").click();
-    await page.getByLabel("English name").fill("Paneer");
+    await page.getByLabel("English name").fill("Tofu");
     await page.getByRole("button", { name: "Fill the rest with AI" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Gemini API key" })).toBeVisible();
-    await expect(page.getByLabel("English name")).toHaveValue("Paneer");
+    await expect(page.getByLabel("English name")).toHaveValue("Tofu");
   });
 });
 

@@ -207,3 +207,24 @@ test.describe('scan results', () => {
     expect(() => readScanResult(null, items)).toThrow(/No bill items found/);
   });
 });
+
+test.describe('rice by the गोण', () => {
+  const rice = { name: 'Rice', marathiName: 'तांदूळ', catalogItemId: 1, quantity: '2 गोण' };
+
+  test('has its own unit, however it is written', () => {
+    for (const text of ['1 गोण', 'गोण', '१ गोणी', '1 Gon']) {
+      expect(readQuantity(text), text).toMatchObject({ unit: 'गोण', amount: 1 });
+    }
+  });
+
+  test('is a guess until a bill or a typed price gives the real one', () => {
+    expect(estimateItem(rice, NO_PRICES).source).toBe('guess');
+    const itemKey = priceKey(rice);
+    const learned = learnPrices([
+      { id: 'b', monthKey: '2026-12', store: '', date: '2026-12-01', total: 1600, createdAt: '',
+        lines: [{ id: 'l', name: 'Rice', quantity: '1 गोण', amount: 1600, itemKey }] },
+    ]);
+    expect(estimateItem(rice, { learned, typed: {} })).toMatchObject({ total: 3200, source: 'bill', unit: 'गोण' });
+    expect(estimateItem({ ...rice, quantity: '1 kg' }, { learned, typed: {} }).total).toBeLessThan(200);
+  });
+});

@@ -49,10 +49,15 @@ test("built-in items are unique and well formed", () => {
 test("old catalogs keep custom items and lose copies of built-in ones", () => {
   const overlay = overlayFromLegacy([
     { id: 50, marathiName: "मीठ - 1 kg", englishName: "Sweet", category: "Snacks" },
-    { id: 51, marathiName: "पनीर", englishName: "Paneer", category: "Dairy" },
-    { id: 52, marathiName: "पनीर", englishName: "Paneer", category: "Dairy" },
+    { id: 51, marathiName: "टोफू", englishName: "Tofu", category: "Dairy" },
+    { id: 52, marathiName: "टोफू", englishName: "Tofu", category: "Dairy" },
   ]);
-  expect(Object.values(overlay).map((item) => [item.id, item.englishName])).toEqual([[51, "Paneer"]]);
+  expect(Object.values(overlay).map((item) => [item.id, item.englishName])).toEqual([[51, "Tofu"]]);
+});
+
+test("an item the family added before it was built in shows once", () => {
+  const items = applyOverlay({ 77: { id: 77, marathiName: "पनीर", englishName: "Amul Paneer", category: "Dairy" } });
+  expect(items.filter((item) => item.marathiName === "पनीर").map((item) => item.id)).toEqual([77]);
 });
 
 test("built-in items can be edited and hidden", () => {

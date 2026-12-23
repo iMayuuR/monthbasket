@@ -14,6 +14,8 @@ export interface UnitPrice {
   perPack?: number;
   /** Size of one pack in kg or litres. */
   pack?: number;
+  /** ₹ per गोण (sack), known only from a bill written in sacks. */
+  perSack?: number;
 }
 
 interface BookEntry extends UnitPrice {
@@ -158,6 +160,9 @@ const BOOK: BookEntry[] = [
   piece("insect-spray", 210, "hit|mosquito spray|insect spray|हिट"),
   piece("mosquito-repellent", 85, "good knight|all out|mosquito repellent|गुडनाईट"),
   piece("incense", 55, "agarbatti|incense|अगरबत्ती"),
+  piece("matchbox", 20, "matchbox|काडेपेटी|माचिस"),
+  piece("camphor", 60, "camphor|kapur|कापूर"),
+  piece("cotton-wicks", 30, "cotton wicks|फुलवाती|वाती"),
 ];
 
 /** Rough guesses for things the book has never heard of. */
