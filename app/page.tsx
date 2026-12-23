@@ -28,6 +28,7 @@ import MonthlyList from "@/components/MonthlyList";
 import MonthSelector from "@/components/MonthSelector";
 import MonthSummary from "@/components/MonthSummary";
 import RoleScreen from "@/components/RoleScreen";
+import ShopperView, { ShopperTab } from "@/components/ShopperView";
 import SettingsSheet from "@/components/SettingsSheet";
 import Toast, { ToastMessage } from "@/components/Toast";
 import { Button } from "@/components/ui/Button";
@@ -81,6 +82,7 @@ interface BasketProps {
 function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   const shopping = role === "shopper";
   const [month, setMonth] = useState(() => monthKey(new Date()));
+  const [tab, setTab] = useState<ShopperTab>("buy");
   const [panel, setPanel] = useState<"catalog" | "settings" | "month" | "add-bill" | "bills" | null>(null);
   const [openItemId, setOpenItemId] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<"clear" | "delete" | null>(null);
@@ -173,8 +175,18 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
     }
   };
 
+  const toggleInCart = (item: MonthlyItem) => {
+    const set = (checked: boolean) => months.updateItem(month, item.id, { checked });
+    set(!item.checked);
+    setToast({
+      text: item.checked ? `${item.marathiName} put back` : `${item.marathiName} is in the cart`,
+      action: { label: "Undo", run: () => set(item.checked) },
+    });
+  };
+
   const saveBill = async (bill: Bill, photos: Blob[]) => {
     setPanel(null);
+    setTab("bills");
     months.checkItems(month, new Set(bill.lines.map((line) => line.itemId)));
     // What was really paid replaces older typed prices.
     prices.forget(
@@ -203,129 +215,137 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
 
   if (!ready || hidden) return null;
 
+  const summary = (
+    <MonthSummary
+      role={role}
+      costs={costs}
+      budget={data.totalBudget}
+      onBudget={(budget) => months.setBudget(month, budget)}
+      onAddBill={() => setPanel("add-bill")}
+      onOpenBills={() => setPanel("bills")}
+    />
+  );
+
   return (
     <div data-testid={`${role}-view`} className="animate-fade-in pb-32 lg:pb-12">
       <Header
         syncStatus={sync.status}
         onOpenSettings={() => setPanel("settings")}
         role={role}
-        onSwitchRole={onSwitchRole}
+        onSwitchRole={() => {
+          setTab("buy");
+          onSwitchRole();
+        }}
       />
-      <MonthSelector
-        months={monthKeys}
-        selected={month}
-        onSelect={setMonth}
-        onAdd={
-          shopping
-            ? undefined
-            : (key) => {
-                months.createMonth(key);
-                setMonth(key);
-              }
-        }
-      />
+      {shopping ? (
+        <ShopperView
+          tab={tab}
+          onTab={setTab}
+          months={monthKeys}
+          month={month}
+          previous={previous}
+          onMonth={setMonth}
+          onMonthOptions={() => setPanel("month")}
+          items={items}
+          totalOf={totalOf}
+          isPaid={(item) => costs.paidByItem.has(item.id)}
+          cartTotal={costs.boughtWithoutBill}
+          onToggle={toggleInCart}
+          onOpen={(item) => setOpenItemId(item.id)}
+          onScanBill={() => setPanel("add-bill")}
+          summary={summary}
+        />
+      ) : (
+        <>
+          <MonthSelector
+            months={monthKeys}
+            selected={month}
+            onSelect={setMonth}
+            onAdd={(key) => {
+              months.createMonth(key);
+              setMonth(key);
+            }}
+          />
 
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
-        <div>
-          <div className="mb-5 flex items-start gap-3">
-            <div className="flex-1">
-              <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">{monthName}</h2>
-              {items.length > 0 && (
-                <p data-testid="progress" className="text-lg text-muted">
-                  {boughtCount} of {items.length} {shopping ? "picked" : "bought"}
-                </p>
-              )}
-            </div>
-            {!shopping && (
-              <Button
-                variant="primary"
-                className="hidden lg:inline-flex"
-                onClick={() => setPanel("catalog")}
-                data-testid="add-items-desktop"
-              >
-                <Plus className="h-5 w-5" /> Add items
-              </Button>
-            )}
-            <Button size="icon" aria-label="Month options" onClick={() => setPanel("month")}>
-              <MoreHorizontal className="h-5 w-5" />
-            </Button>
-          </div>
-
-          {items.length > 0 ? (
-            <>
-              <div className="mb-6 h-2 overflow-hidden rounded-full bg-raised">
-                <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-300"
-                  style={{ width: `${(boughtCount / items.length) * 100}%` }}
-                />
-              </div>
-              <MonthlyList
-                role={role}
-                items={items}
-                isPaid={(item) => costs.paidByItem.has(item.id)}
-                totalOf={totalOf}
-                onToggle={(item) => months.updateItem(month, item.id, { checked: !item.checked })}
-                onOpen={(item) => setOpenItemId(item.id)}
-              />
-            </>
-          ) : (
-            <div data-testid="empty-list" className="rounded-2xl bg-surface px-6 py-10">
-              <p className="text-2xl font-bold">यादी अजून रिकामी आहे</p>
-              <p className="mt-1 max-w-md text-lg text-muted">
-                Nothing on the list for {monthName} yet.{" "}
-                {shopping
-                  ? "Items show up here as soon as the List Maker adds them."
-                  : `Add items from the catalog${previous ? ", or start from last time." : "."}`}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+          <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+            <div>
+              <div className="mb-5 flex items-start gap-3">
+                <div className="flex-1">
+                  <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">{monthName}</h2>
+                  {items.length > 0 && (
+                    <p data-testid="progress" className="text-lg text-muted">
+                      {boughtCount} of {items.length} bought
+                    </p>
+                  )}
+                </div>
                 <Button
-                  variant={shopping ? "secondary" : "primary"}
-                  className={shopping ? "bg-raised" : undefined}
+                  variant="primary"
+                  className="hidden lg:inline-flex"
                   onClick={() => setPanel("catalog")}
+                  data-testid="add-items-desktop"
                 >
                   <Plus className="h-5 w-5" /> Add items
                 </Button>
-                {previous && !shopping && (
-                  <Button className="bg-raised" onClick={copyPrevious}>
-                    <Copy className="h-4 w-4" /> Copy {monthLabel(previous, "short")} ({copyable.length})
-                  </Button>
-                )}
+                <Button size="icon" aria-label="Month options" onClick={() => setPanel("month")}>
+                  <MoreHorizontal className="h-5 w-5" />
+                </Button>
               </div>
+
+              {items.length > 0 ? (
+                <>
+                  <div className="mb-6 h-2 overflow-hidden rounded-full bg-raised">
+                    <div
+                      className="h-full rounded-full bg-accent transition-[width] duration-300"
+                      style={{ width: `${(boughtCount / items.length) * 100}%` }}
+                    />
+                  </div>
+                  <MonthlyList
+                    items={items}
+                    totalOf={totalOf}
+                    onOpen={(item) => setOpenItemId(item.id)}
+                  />
+                </>
+              ) : (
+                <div data-testid="empty-list" className="rounded-2xl bg-surface px-6 py-10">
+                  <p className="text-2xl font-bold">यादी अजून रिकामी आहे</p>
+                  <p className="mt-1 max-w-md text-lg text-muted">
+                    Nothing on the list for {monthName} yet. Add items from the catalog
+                    {previous ? ", or start from last time." : "."}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button variant="primary" onClick={() => setPanel("catalog")}>
+                      <Plus className="h-5 w-5" /> Add items
+                    </Button>
+                    {previous && (
+                      <Button className="bg-raised" onClick={copyPrevious}>
+                        <Copy className="h-4 w-4" /> Copy {monthLabel(previous, "short")} ({copyable.length})
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <aside className="mt-8 space-y-4 lg:mt-0">
-          <MonthSummary
-            role={role}
-            costs={costs}
-            budget={data.totalBudget}
-            onBudget={(budget) => months.setBudget(month, budget)}
-            onAddBill={() => setPanel("add-bill")}
-            onOpenBills={() => setPanel("bills")}
-          />
-        </aside>
-      </main>
+            <aside className="mt-8 space-y-4 lg:mt-0">
+              {summary}
+            </aside>
+          </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
-        <div className="mx-auto flex max-w-md items-center gap-4">
-          <p className="min-w-0 flex-1 leading-tight">
-            <span className="block text-muted">{shopping ? "In cart, approx" : "Approx total"}</span>
-            <span data-testid="bar-total" className="block text-2xl font-extrabold leading-tight">
-              {formatRupees(shopping ? costs.boughtWithoutBill : costs.estimated)}
-            </span>
-          </p>
-          {shopping ? (
-            <Button variant="primary" size="lg" onClick={() => setPanel("add-bill")}>
-              <ScanLine className="h-6 w-6" /> Scan bill
-            </Button>
-          ) : (
-            <Button variant="primary" size="lg" onClick={() => setPanel("catalog")} data-testid="add-items">
-              <Plus className="h-6 w-6" /> Add items
-            </Button>
-          )}
-        </div>
-      </div>
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+            <div className="mx-auto flex max-w-md items-center gap-4">
+              <p className="min-w-0 flex-1 leading-tight">
+                <span className="block text-muted">Approx total</span>
+                <span data-testid="bar-total" className="block text-2xl font-extrabold leading-tight">
+                  {formatRupees(costs.estimated)}
+                </span>
+              </p>
+              <Button variant="primary" size="lg" onClick={() => setPanel("catalog")} data-testid="add-items">
+                <Plus className="h-6 w-6" /> Add items
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
 
       {panel === "catalog" && (
         <GroceryCatalog

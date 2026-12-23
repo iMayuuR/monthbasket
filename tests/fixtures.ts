@@ -72,20 +72,23 @@ export async function openApp(page: Page, storage: Record<string, unknown> = {},
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value));
   }, { monthbasket_role: role, ...storage });
   await page.goto("/");
-  await expect(page.getByTestId("month-selector")).toBeVisible();
+  await expect(page.getByTestId(/^(maker|shopper)-view$/)).toBeVisible();
 }
 
 /** Changes role with the picture in the header. */
 export async function switchRole(page: Page, name: "List Maker" | "Shopper") {
   await page.getByTestId("switch-role").click();
   await page.getByRole("button", { name }).click();
-  await expect(page.getByTestId("month-selector")).toBeVisible();
+  await expect(page.getByTestId(/^(maker|shopper)-view$/)).toBeVisible();
 }
 
 export const openCatalog = (page: Page) => page.getByRole("button", { name: "Add items" }).first().click();
 
 export const row = (page: Page, name: string) =>
   page.getByTestId("catalog").getByRole("listitem").filter({ hasText: name });
+
+/** Items on the Shopper's screen, in the open tab. */
+export const cards = (page: Page) => page.getByTestId("shopper-item");
 
 export const entries = (page: Page) => page.getByTestId("monthly-item");
 

@@ -9,8 +9,7 @@ interface MonthSelectorProps {
   months: string[]; // newest first
   selected: string;
   onSelect: (month: string) => void;
-  /** Leave out to hide the button for a new month. */
-  onAdd?: (month: string) => void;
+  onAdd: (month: string) => void;
 }
 
 export default function MonthSelector({ months, selected, onSelect, onAdd }: MonthSelectorProps) {
@@ -25,17 +24,15 @@ export default function MonthSelector({ months, selected, onSelect, onAdd }: Mon
   return (
     <nav aria-label="Months" data-testid="month-selector" className="border-b border-line">
       <div className="no-scrollbar mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
-        {onAdd && (
-          <button
-            type="button"
-            onClick={() => onAdd(next)}
-            data-testid="new-month"
-            className="flex h-10 shrink-0 items-center gap-1 rounded-full border border-dashed border-muted px-3.5 font-semibold text-muted hover:text-ink"
-          >
-            <Plus className="h-4 w-4" />
-            {monthLabel(next, "short")}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => onAdd(next)}
+          data-testid="new-month"
+          className="flex h-10 shrink-0 items-center gap-1 rounded-full border border-dashed border-muted px-3.5 font-semibold text-muted hover:text-ink"
+        >
+          <Plus className="h-4 w-4" />
+          {monthLabel(next, "short")}
+        </button>
         {months.map((month) => (
           <button
             key={month}
