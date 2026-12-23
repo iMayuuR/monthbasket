@@ -34,6 +34,8 @@ The tests use a stand-in for Supabase and never touch real data. Set `CHROMIUM_P
 | Path | What it does |
 | --- | --- |
 | `app/page.tsx` | The main screen |
+| `components/RoleScreen.tsx` | Choosing List Maker or Shopper after login |
+| `hooks/useRole.ts` | The role remembered on this device |
 | `app/api/ai` | Gemini requests, so the key stays on the server |
 | `components/GroceryCatalog.tsx` | Choosing items |
 | `hooks/useCloudSync.ts` | Merges this device with the cloud |

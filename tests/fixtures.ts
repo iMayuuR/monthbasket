@@ -63,15 +63,22 @@ export const test = base.extend<{ cloud: FakeCloud }>({
 
 export { expect };
 
-/** Opens the app past the password screen, with `storage` already saved on the device. */
-export async function openApp(page: Page, storage: Record<string, unknown> = {}) {
+/** Opens the app past the password and role screens, with `storage` already saved on the device. */
+export async function openApp(page: Page, storage: Record<string, unknown> = {}, role: "maker" | "shopper" = "maker") {
   await page.addInitScript((entries) => {
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "yes");
     localStorage.setItem("monthbasket_auth", "true");
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value));
-  }, storage);
+  }, { monthbasket_role: role, ...storage });
   await page.goto("/");
+  await expect(page.getByTestId("month-selector")).toBeVisible();
+}
+
+/** Changes role with the picture in the header. */
+export async function switchRole(page: Page, name: "List Maker" | "Shopper") {
+  await page.getByTestId("switch-role").click();
+  await page.getByRole("button", { name }).click();
   await expect(page.getByTestId("month-selector")).toBeVisible();
 }
 

@@ -1,4 +1,4 @@
-import { entries, expect, openApp, openCatalog, row, test, thisMonth } from "../fixtures";
+import { entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
 test("the password screen does not show the password", async ({ page }) => {
   await page.goto("/");
@@ -8,6 +8,7 @@ test("the password screen does not show the password", async ({ page }) => {
   await expect(page.getByText("That password is not right")).toBeVisible();
   await page.getByLabel("Family password").fill("test-password");
   await page.getByRole("button", { name: "Open list" }).click();
+  await page.getByRole("button", { name: "List Maker" }).click();
   await expect(page.getByTestId("empty-list")).toBeVisible();
 });
 
@@ -138,7 +139,9 @@ test.describe("the month's list", () => {
   test("buying, totals and budget", async ({ page }) => {
     await openApp(page, list);
     await expect(page.getByTestId("month-total")).toHaveText("₹385");
-    await page.getByRole("checkbox", { name: "तूरडाळ bought" }).click();
+    await switchRole(page, "Shopper");
+    await page.getByRole("checkbox", { name: "तूरडाळ in cart" }).click();
+    await switchRole(page, "List Maker");
     await expect(page.getByTestId("progress")).toHaveText("1 of 2 bought");
     await expect(page.getByTestId("section-completed").getByTestId("monthly-item")).toContainText("Toor Dal");
     await page.getByLabel("Budget for the month").fill("300");
@@ -197,7 +200,7 @@ test.describe("cloud sync", () => {
     const other = await browser.newContext();
     await cloud.connect(other);
     const phone = await other.newPage();
-    await openApp(phone);
+    await openApp(phone, {}, "shopper");
     await expect(entries(phone)).toContainText("साखर");
     await phone.getByRole("checkbox").click();
     await expect.poll(() => cloud.items(thisMonth())[0].checked).toBe(true);
