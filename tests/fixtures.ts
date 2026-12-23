@@ -4,7 +4,7 @@ type Row = Record<string, any>;
 
 /** A small stand-in for the Supabase REST API, shared by every device that connects to it. */
 export class FakeCloud {
-  tables: Record<string, Row[]> = { months: [], prices: [], catalog: [] };
+  tables: Record<string, Row[]> = { months: [], prices: [], catalog: [], bills: [] };
   writes = 0;
   failing = false;
 

@@ -1,17 +1,20 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Copy, Eraser, MoreHorizontal, Plus, Share2, Trash2 } from "lucide-react";
+import { Copy, Eraser, MoreHorizontal, Plus, ScanLine, Share2, Trash2 } from "lucide-react";
 import { GroceryItem, MonthlyItem, TotalOf } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
+import { useBills } from "@/hooks/useBills";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useCloudSync } from "@/hooks/useCloudSync";
 import { useItemPrices } from "@/hooks/useItemPrices";
 import { useMonthlyLists } from "@/hooks/useMonthlyLists";
 import { monthKey, monthLabel } from "@/lib/months";
-import { lineTotal } from "@/lib/pricing/line-total";
+import { Bill, PriceContext, estimateItem, monthCosts } from "@/lib/pricing/bills";
 import { rememberQuantity } from "@/lib/quantities";
 import { shareList } from "@/lib/share-list";
+import AddBillSheet from "@/components/billing/AddBillSheet";
+import BillHistorySheet from "@/components/billing/BillHistorySheet";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import GroceryCatalog from "@/components/GroceryCatalog";
 import Header from "@/components/Header";
@@ -42,24 +45,27 @@ const newId = () => Date.now() + Math.random();
 
 function Basket() {
   const [month, setMonth] = useState(() => monthKey(new Date()));
-  const [panel, setPanel] = useState<"catalog" | "settings" | "month" | null>(null);
+  const [panel, setPanel] = useState<"catalog" | "settings" | "month" | "add-bill" | "bills" | null>(null);
   const [openItemId, setOpenItemId] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<"clear" | "delete" | null>(null);
+  const [billToDelete, setBillToDelete] = useState<Bill | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
 
   const months = useMonthlyLists();
   const catalog = useCatalog();
   const prices = useItemPrices();
+  const billing = useBills();
   const { lists } = months;
-  const ready = months.loaded && catalog.loaded && prices.loaded;
+  const ready = months.loaded && catalog.loaded && prices.loaded && billing.loaded;
 
   const sync = useCloudSync({
     ready,
-    local: { lists, prices: prices.prices, overlay: catalog.overlay },
+    local: { lists, prices: prices.prices, overlay: catalog.overlay, bills: billing.byId },
     setLists: months.setLists,
     setPrices: prices.setPrices,
     setOverlay: catalog.setOverlay,
+    setBills: billing.setBills,
   });
 
   const monthKeys = useMemo(
@@ -80,9 +86,10 @@ function Basket() {
       )
     : [];
 
-  // A price typed on the entry wins over the last price used for that item.
-  const totalOf: TotalOf = (item) =>
-    lineTotal({ ...item, price: item.price ?? prices.prices[item.catalogItemId ?? -1] });
+  const priceContext: PriceContext = { learned: billing.learned, typed: prices.prices };
+  const costs = monthCosts(month, items, billing.bills, priceContext);
+  const estimateOf = (item: MonthlyItem) => estimateItem(item, priceContext);
+  const totalOf: TotalOf = (item) => costs.paidByItem.get(item.id) ?? estimateOf(item).total;
 
   const addItem = (item: GroceryItem, quantity: string) =>
     months.addItems(month, [
@@ -124,6 +131,16 @@ function Basket() {
   const changePrice = (item: MonthlyItem, price: number | undefined) => {
     months.updateItem(month, item.id, { price });
     if (price !== undefined && item.catalogItemId) prices.setItemPrice(item.catalogItemId, price);
+  };
+
+  const saveBill = async (bill: Bill, photos: Blob[]) => {
+    setPanel(null);
+    const bought = new Set(bill.lines.map((line) => line.itemId));
+    months.checkItems(month, bought);
+    // What was really paid replaces older typed prices.
+    prices.forget(items.filter((item) => bought.has(item.id)).map((item) => item.catalogItemId));
+    const photoSaved = await billing.addBill(bill, photos);
+    setToast({ text: photoSaved ? "Bill saved, prices updated" : "Bill saved, but there was no space for the photo" });
   };
 
   const confirmed = () => {
@@ -216,7 +233,13 @@ function Basket() {
         </div>
 
         <aside className="mt-8 space-y-4 lg:mt-0">
-          <MonthSummary data={data} totalOf={totalOf} onBudget={(budget) => months.setBudget(month, budget)} />
+          <MonthSummary
+            costs={costs}
+            budget={data.totalBudget}
+            onBudget={(budget) => months.setBudget(month, budget)}
+            onAddBill={() => setPanel("add-bill")}
+            onOpenBills={() => setPanel("bills")}
+          />
         </aside>
       </main>
 
@@ -261,8 +284,38 @@ function Basket() {
           onSync={sync.syncNow}
         />
       )}
+      {panel === "add-bill" && (
+        <AddBillSheet
+          month={month}
+          items={items}
+          bills={billing.bills}
+          prices={priceContext}
+          onClose={() => setPanel(null)}
+          onOpenSettings={() => setPanel("settings")}
+          onSave={saveBill}
+        />
+      )}
+      {panel === "bills" && (
+        <BillHistorySheet
+          history={[...new Set([...monthKeys, ...billing.bills.map((bill) => bill.monthKey)])]
+            .filter((key) => lists[key]?.items.length || billing.bills.some((bill) => bill.monthKey === key))
+            .sort()
+            .reverse()
+            .map((key) => ({
+              month: key,
+              costs: monthCosts(key, lists[key]?.items ?? [], billing.bills, priceContext),
+            }))}
+          bills={billing.bills}
+          onClose={() => setPanel(null)}
+          onAdd={() => setPanel("add-bill")}
+          onDelete={setBillToDelete}
+        />
+      )}
       <Sheet open={panel === "month"} onClose={() => setPanel(null)} title={monthName} testId="month-options">
         <div className="space-y-2">
+          <Button className="w-full" onClick={() => setPanel("add-bill")}>
+            <ScanLine className="h-4 w-4" /> Add a bill
+          </Button>
           <Button className="w-full" disabled={!items.length} onClick={() => shareList(month, data, totalOf)}>
             <Share2 className="h-4 w-4" /> Share list
           </Button>
@@ -297,7 +350,7 @@ function Basket() {
 
       <ItemSheet
         item={openItem}
-        totalOf={totalOf}
+        estimateOf={estimateOf}
         onClose={() => setOpenItemId(null)}
         onQuantity={changeQuantity}
         onPrice={changePrice}
@@ -314,6 +367,17 @@ function Basket() {
         confirmText={confirm === "clear" ? "Clear list" : "Delete month"}
         onConfirm={confirmed}
         onCancel={() => setConfirm(null)}
+      />
+      <ConfirmDialog
+        open={billToDelete !== null}
+        title="Delete this bill?"
+        message={`The ${billToDelete?.store} bill, its photo and the prices learned from it will be removed.`}
+        confirmText="Delete bill"
+        onConfirm={() => {
+          billing.deleteBill(billToDelete!.id);
+          setBillToDelete(null);
+        }}
+        onCancel={() => setBillToDelete(null)}
       />
       <Toast toast={toast} onClose={closeToast} />
     </div>

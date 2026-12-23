@@ -4,6 +4,7 @@ import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } fr
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { diffRecords, mergeFields, mergeLists, mergeRecords, same } from "@/lib/sync-merge";
 import { CatalogOverlay, MonthlyLists } from "@/types";
+import { BillMap } from "@/lib/pricing/bills";
 import { ItemPriceMap } from "./useItemPrices";
 import * as cloud from "./useDataSync";
 
@@ -13,10 +14,11 @@ interface Snapshot {
   lists: MonthlyLists;
   prices: ItemPriceMap;
   overlay: CatalogOverlay;
+  bills: BillMap;
 }
 
 const BASE_KEY = "sync-base-v1";
-const EMPTY: Snapshot = { lists: {}, prices: {}, overlay: {} };
+const EMPTY: Snapshot = { lists: {}, prices: {}, overlay: {}, bills: {} };
 
 function readBase(): Snapshot {
   try {
@@ -31,6 +33,7 @@ function merge(base: Snapshot, local: Snapshot, remote: Snapshot): Snapshot {
     lists: mergeLists(base.lists, local.lists, remote.lists),
     prices: mergeRecords(base.prices, local.prices, remote.prices, (_b, l) => l),
     overlay: mergeRecords(base.overlay, local.overlay, remote.overlay, mergeFields),
+    bills: mergeRecords(base.bills, local.bills, remote.bills, (_b, l) => l),
   };
 }
 
@@ -40,13 +43,14 @@ interface Options {
   setLists: Dispatch<SetStateAction<MonthlyLists>>;
   setPrices: Dispatch<SetStateAction<ItemPriceMap>>;
   setOverlay: Dispatch<SetStateAction<CatalogOverlay>>;
+  setBills: Dispatch<SetStateAction<BillMap>>;
 }
 
 /**
  * Keeps this device and the cloud in step. Each run reads the cloud, merges it with this
  * device's changes, and writes back only what differs, so a run with no changes writes nothing.
  */
-export function useCloudSync({ ready, local, setLists, setPrices, setOverlay }: Options) {
+export function useCloudSync({ ready, local, setLists, setPrices, setOverlay, setBills }: Options) {
   const [status, setStatus] = useState<SyncStatus>(isSupabaseConfigured ? "syncing" : "off");
   const [error, setError] = useState<string>();
   const localRef = useRef(local);
@@ -66,14 +70,15 @@ export function useCloudSync({ ready, local, setLists, setPrices, setOverlay }: 
       do {
         again.current = false;
         const start = localRef.current;
-        const [lists, prices, catalog] = await Promise.all([
+        const [lists, prices, catalog, bills] = await Promise.all([
           cloud.loadMonths(),
           cloud.loadPrices(),
           cloud.loadCatalogRows(start.overlay),
+          cloud.loadBills(),
         ]);
-        const remote: Snapshot = { lists, prices, overlay: catalog.overlay };
+        const remote: Snapshot = { lists, prices, overlay: catalog.overlay, bills };
         // A blank cloud means a new or reset database, not that every item was deleted.
-        const blank = [lists, prices, catalog.overlay].every((part) => Object.keys(part).length === 0);
+        const blank = [lists, prices, catalog.overlay, bills].every((part) => Object.keys(part).length === 0);
         const merged = merge(blank ? EMPTY : readBase(), start, remote);
 
         const months = diffRecords(remote.lists, merged.lists);
@@ -83,6 +88,8 @@ export function useCloudSync({ ready, local, setLists, setPrices, setOverlay }: 
           ? { changed: merged.overlay, removed: [] }
           : diffRecords(remote.overlay, merged.overlay);
         await cloud.saveCatalogRows(items.changed, items.removed);
+        const billRows = diffRecords(remote.bills, merged.bills);
+        await cloud.saveBills(billRows.changed, billRows.removed);
         if (catalog.hasLegacyRows) await cloud.deleteLegacyCatalogRows();
 
         // The person may have kept editing during the requests, so merge onto the latest state.
@@ -90,6 +97,7 @@ export function useCloudSync({ ready, local, setLists, setPrices, setOverlay }: 
         setLists((now) => keep(now, mergeLists(start.lists, now, merged.lists)));
         setPrices((now) => keep(now, mergeRecords(start.prices, now, merged.prices, (_b, l) => l)));
         setOverlay((now) => keep(now, mergeRecords(start.overlay, now, merged.overlay, mergeFields)));
+        setBills((now) => keep(now, mergeRecords(start.bills, now, merged.bills, (_b, l) => l)));
         localStorage.setItem(BASE_KEY, JSON.stringify(merged));
       } while (again.current);
       setError(undefined);
@@ -101,16 +109,16 @@ export function useCloudSync({ ready, local, setLists, setPrices, setOverlay }: 
     } finally {
       running.current = false;
     }
-  }, [setLists, setPrices, setOverlay]);
+  }, [setLists, setPrices, setOverlay, setBills]);
 
   // Push local changes shortly after they happen.
   useEffect(() => {
     if (!ready || !isSupabaseConfigured) return;
     const timer = setTimeout(() => {
-      if (!same(readBase(), { lists: local.lists, prices: local.prices, overlay: local.overlay })) syncNow();
+      if (!same(readBase(), { lists: local.lists, prices: local.prices, overlay: local.overlay, bills: local.bills })) syncNow();
     }, 700);
     return () => clearTimeout(timer);
-  }, [ready, local.lists, local.prices, local.overlay, syncNow]);
+  }, [ready, local.lists, local.prices, local.overlay, local.bills, syncNow]);
 
   // Pull on start, when another device writes, and when the app comes back.
   useEffect(() => {

@@ -2,17 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { MonthlyItem, TotalOf } from "@/types";
+import { MonthlyItem } from "@/types";
 import { quantityOptions } from "@/lib/quantities";
-import { priceUnit } from "@/lib/pricing/line-total";
+import { Estimate, EstimateSource } from "@/lib/pricing/bills";
 import { formatRupees } from "@/lib/utils";
 import QuantityPicker from "./QuantityPicker";
 import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
 
+const SOURCE: Record<EstimateSource, string> = {
+  manual: "from the price you typed before",
+  bill: "from your bills",
+  market: "the usual market price",
+  guess: "a rough guess, so type the real price if you know it",
+};
+
 interface ItemSheetProps {
   item: MonthlyItem | undefined;
-  totalOf: TotalOf;
+  estimateOf: (item: MonthlyItem) => Estimate;
   onClose: () => void;
   onQuantity: (item: MonthlyItem, quantity: string) => void;
   onPrice: (item: MonthlyItem, price: number | undefined) => void;
@@ -29,11 +36,12 @@ export default function ItemSheet({ item, onClose, ...handlers }: ItemSheetProps
   );
 }
 
-function ItemFields({ item, totalOf, onClose, onQuantity, onPrice, onRemove }: ItemSheetProps & { item: MonthlyItem }) {
+function ItemFields({ item, estimateOf, onClose, onQuantity, onPrice, onRemove }: ItemSheetProps & { item: MonthlyItem }) {
   const [price, setPrice] = useState(item.price?.toString() ?? "");
   const [options, setOptions] = useState<string[]>([]);
-  const unit = priceUnit(item.quantity);
-  const total = totalOf(item);
+  const { unit, rate, total, source } = estimateOf(item);
+  // Shown instead of a price while none is typed on this entry.
+  const usual = item.price === undefined ? Number(rate.toFixed(rate < 20 ? 1 : 0)) : undefined;
 
   // Options are read once, so the buttons don't move under the finger after a choice.
   useEffect(() => {
@@ -73,16 +81,20 @@ function ItemFields({ item, totalOf, onClose, onQuantity, onPrice, onRemove }: I
             step="any"
             className="field pl-8"
             value={price}
+            placeholder={usual?.toString()}
             onChange={(event) => changePrice(event.target.value)}
           />
         </div>
-        {total !== undefined && (
-          <p data-testid="item-total" className="min-w-24 text-right">
-            <span className="block text-sm text-muted">{item.quantity}</span>
-            <span className="text-xl font-bold">{formatRupees(total)}</span>
-          </p>
-        )}
+        <p data-testid="item-total" className="min-w-24 text-right">
+          <span className="block text-sm text-muted">{item.quantity}</span>
+          <span className="text-xl font-bold">{formatRupees(total)}</span>
+        </p>
       </div>
+      {usual !== undefined && (
+        <p data-testid="price-source" className="mt-1.5 text-muted">
+          ₹{usual} is {SOURCE[source]}.
+        </p>
+      )}
 
       <div className="mt-6 flex gap-3">
         <Button variant="danger" onClick={() => onRemove(item)} data-testid="remove-item">

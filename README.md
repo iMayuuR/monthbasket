@@ -39,5 +39,9 @@ The tests use a stand-in for Supabase and never touch real data. Set `CHROMIUM_P
 | `hooks/useCloudSync.ts` | Merges this device with the cloud |
 | `lib/sync-merge.ts` | The merge rules |
 | `lib/base-items.ts` | Built-in items |
-| `lib/pricing/line-total.ts` | Reads quantities and works out costs |
+| `app/api/bill-scan` | Reads a bill photo or PDF with Gemini |
+| `components/billing` | Adding bills, past bills and monthly spending |
+| `lib/pricing/price-book.ts` | Starting prices; update these when they get old |
+| `lib/pricing/bills.ts` | Estimates, prices learned from bills, month totals |
+| `lib/pricing/quantity.ts` | Reads quantities such as "500 gm" and "अर्धा" |
 | `app/globals.css` | Theme colours for light and dark |

@@ -32,6 +32,12 @@ export function useMonthlyLists() {
       items: data.items.map((item) => (item.id === id ? { ...item, ...changes } : item)),
     }));
 
+  const checkItems = (month: string, ids: Set<number | undefined>) =>
+    updateMonth(month, (data) => ({
+      ...data,
+      items: data.items.map((item) => (ids.has(item.id) ? { ...item, checked: true } : item)),
+    }));
+
   const removeItem = (month: string, id: number) =>
     updateMonth(month, (data) => ({ ...data, items: data.items.filter((item) => item.id !== id) }));
 
@@ -54,6 +60,7 @@ export function useMonthlyLists() {
     loaded,
     addItems,
     updateItem,
+    checkItems,
     removeItem,
     clearMonth,
     setBudget,

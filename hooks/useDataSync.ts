@@ -3,6 +3,7 @@
 import { supabase } from "@/lib/supabase";
 import { overlayFromLegacy } from "@/lib/grocery-data";
 import { CatalogOverlay, MonthData, MonthlyLists } from "@/types";
+import { Bill, BillMap } from "@/lib/pricing/bills";
 import { ItemPriceMap } from "./useItemPrices";
 
 /**
@@ -119,11 +120,33 @@ export async function deleteLegacyCatalogRows() {
   check((await client().from("catalog").delete().eq("user_id", USER_ID).is("item_id", null)).error);
 }
 
+export async function loadBills(): Promise<BillMap> {
+  const { data, error } = await client().from("bills").select("id, data").eq("user_id", USER_ID);
+  check(error);
+  return Object.fromEntries((data ?? []).map((row) => [row.id, row.data as Bill]));
+}
+
+export async function saveBills(changed: BillMap, removed: string[]) {
+  const rows = Object.values(changed).map((bill) => ({
+    user_id: USER_ID,
+    id: bill.id,
+    month_key: bill.monthKey,
+    data: bill,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length) {
+    check((await client().from("bills").upsert(rows, { onConflict: "user_id,id" })).error);
+  }
+  if (removed.length) {
+    check((await client().from("bills").delete().eq("user_id", USER_ID).in("id", removed)).error);
+  }
+}
+
 export function subscribeToChanges(onChange: () => void): () => void {
   if (!supabase) return () => {};
   const db = supabase;
   const channel = db.channel("monthbasket");
-  for (const table of ["months", "prices", "catalog"]) {
+  for (const table of ["months", "prices", "catalog", "bills"]) {
     channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
   }
   channel.subscribe();
