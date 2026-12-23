@@ -61,6 +61,17 @@ test.describe("choosing items", () => {
     await expect(row(page, "Wheat")).toContainText("7 kg");
   });
 
+  test("the approximate amount shows while the list is being made", async ({ page }) => {
+    await openApp(page);
+    await openCatalog(page);
+    const rice = page.getByTestId("catalog-item-1");
+    await expect(rice.getByTestId("catalog-price")).toHaveText("~₹1,900");
+    await rice.getByRole("button").first().click();
+    await expect(page.getByTestId("catalog-list-total")).toHaveText("approx ₹1,900");
+    await page.getByRole("button", { name: "Remove तांदूळ" }).click();
+    await expect(page.getByTestId("catalog-list-total")).toHaveCount(0);
+  });
+
   test("rice is bought by the गोण, with its own price", async ({ page }) => {
     await openApp(page, { "user-quantity-preferences": { "तांदूळ": ["5 kg"] }, "grocery-item-prices": { "1": 60 } });
     await openCatalog(page);

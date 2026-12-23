@@ -270,6 +270,11 @@ function Basket() {
           monthName={monthName}
           catalog={catalog.items}
           list={items}
+          listTotal={costs.estimated}
+          priceOf={(item, quantity) =>
+            estimateItem({ ...item, name: item.englishName, catalogItemId: item.id, quantity }, priceContext).total
+          }
+          totalOf={(entry) => totalOf(entry) ?? 0}
           onAdd={addItem}
           onOpenItem={(item) => setOpenItemId(item.id)}
           onRemove={removeItem}
