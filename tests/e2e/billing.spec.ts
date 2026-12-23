@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
+import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
@@ -29,9 +29,11 @@ const SCAN = {
 };
 
 const summary = (page: Page) => page.getByTestId("month-summary");
+const openBills = (page: Page) => page.getByTestId("tab-bills").click();
 const lines = (page: Page) => page.getByTestId("bill-line");
 
 async function upload(page: Page) {
+  await openBills(page);
   await page.getByRole("button", { name: "Scan bill" }).click();
   const photo = { name: "bill.png", mimeType: "image/png", buffer: await page.screenshot() };
   await page.getByTestId("bill-upload").setInputFiles([photo, photo]);
@@ -67,11 +69,15 @@ test("a scanned bill ticks items, shows what was paid and teaches prices", async
   await expect(lines(page).nth(2).getByLabel("Item on your list")).toHaveValue("");
   await page.getByRole("button", { name: "Save bill" }).click();
 
-  await expect(page.getByTestId("progress")).toHaveText("2 of 3 picked");
   await expect(page.getByTestId("paid")).toHaveText("₹445");
   // Typed toor price was 100, so 200 + 61 was expected and 425 was paid.
   await expect(page.getByTestId("bill-difference")).toHaveText("₹164 more than estimated for 2 billed items.");
-  await expect(entries(page).filter({ hasText: "Toor Dal" }).getByTestId("item-price")).toHaveText("₹360");
+  await page.getByTestId("tab-cart").click();
+  await expect(page.getByTestId("section-completed").getByTestId("shopper-item")).toHaveCount(2);
+  await expect(page.getByTestId("section-cart")).toHaveCount(0);
+  await expect(cards(page).filter({ hasText: "Toor Dal" }).getByTestId("item-price")).toHaveText("₹360");
+  await page.getByTestId("tab-buy").click();
+  await expect(page.getByTestId("progress")).toHaveText("2 of 3 picked");
 
   // Next month starts from the bill: 180 a kilo, not the older typed 100.
   await switchRole(page, "List Maker");
@@ -86,6 +92,7 @@ test("bills, their photos and the trend survive a reload, and deleting un-learns
   await openApp(page, list, "shopper");
   await scanAndSave(page);
   await page.reload();
+  await openBills(page);
   await summary(page).getByRole("button", { name: "Bills" }).click();
   await expect(page.getByTestId("spending-trend").getByRole("listitem")).toContainText(["₹445"]);
   await page.getByTestId("bill-row").getByRole("button").first().click();
@@ -101,6 +108,7 @@ test("bills, their photos and the trend survive a reload, and deleting un-learns
 
 test("a bill can be typed in, and closing it by mistake asks first", async ({ page }) => {
   await openApp(page, list, "shopper");
+  await openBills(page);
   await page.getByRole("button", { name: "Scan bill" }).click();
   await page.getByRole("button", { name: "Type it in" }).click();
   await expect(lines(page)).toHaveCount(3);
@@ -117,6 +125,7 @@ test("a bill can be typed in, and closing it by mistake asks first", async ({ pa
   await expect(page.getByTestId("check-bill")).toContainText("An item may be missing");
   await page.getByRole("button", { name: "Save bill" }).click();
   await expect(page.getByTestId("paid")).toHaveText("₹400");
+  await page.getByTestId("tab-buy").click();
   await expect(page.getByTestId("progress")).toHaveText("2 of 3 picked");
 });
 
@@ -163,6 +172,7 @@ test("bills reach the other phone, and a delete does too", async ({ page, cloud,
   await cloud.connect(other);
   const phone = await other.newPage();
   await openApp(phone, {}, "shopper");
+  await openBills(phone);
   await expect(phone.getByTestId("paid")).toHaveText("₹445");
   await summary(phone).getByRole("button", { name: "Bills" }).click();
   await phone.getByTestId("bill-row").getByRole("button").first().click();
@@ -173,6 +183,7 @@ test("bills reach the other phone, and a delete does too", async ({ page, cloud,
   await expect.poll(() => cloud.tables.bills.length).toBe(0);
 
   await page.reload();
+  await openBills(page);
   await expect(page.getByTestId("month-total")).toBeVisible();
   await expect(page.getByTestId("paid")).toHaveCount(0);
   await other.close();

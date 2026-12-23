@@ -1,4 +1,4 @@
-import { entries, expect, openApp, switchRole, test, thisMonth } from "../fixtures";
+import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
 const list = {
   "grocery-monthly-lists": {
@@ -38,16 +38,23 @@ test("each role has its own tools for the same list", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Add items" })).toBeVisible();
 
   await switchRole(page, "Shopper");
-  await expect(page.getByTestId("new-month")).toHaveCount(0);
+  await expect(page.getByTestId("month-selector")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add items" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Scan bill" })).toBeVisible();
+  await expect(cards(page)).toHaveCount(2);
   await page.getByRole("checkbox", { name: "साखर in cart" }).click();
-  await expect(page.getByTestId("section-cart")).toContainText("Sugar");
+  await expect(cards(page)).toHaveCount(1);
   await expect(page.getByTestId("progress")).toHaveText("1 of 2 picked");
-  await expect(page.getByTestId("bar-total")).toHaveText("₹50");
+  await page.getByTestId("toast").getByRole("button", { name: "Undo" }).click();
+  await expect(cards(page)).toHaveCount(2);
+  await page.getByRole("checkbox", { name: "साखर in cart" }).click();
   await page.getByRole("button", { name: "Edit मैदा" }).click();
   await expect(page.getByTestId("item-sheet")).toBeVisible();
   await page.getByTestId("item-sheet").getByRole("button", { name: "Done" }).click();
+
+  await page.getByTestId("tab-cart").click();
+  await expect(page.getByTestId("section-cart")).toContainText("Sugar");
+  await expect(page.getByTestId("cart-total")).toHaveText("₹50");
+  await expect(page.getByRole("button", { name: "Scan bill" })).toBeVisible();
 
   await switchRole(page, "List Maker");
   await expect(page.getByTestId("section-completed")).toContainText("Sugar");
@@ -74,4 +81,42 @@ test("nothing is cut off on a small phone, even when sync fails", async ({ page,
   await page.getByTestId("switch-role").click();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("with no list yet, the Shopper waits for it instead of being asked to make one", async ({ page, cloud, browser }) => {
+  await openApp(page, {}, "shopper");
+  await expect(page.getByTestId("shopper-empty")).toBeVisible();
+  await expect(page.getByTestId("empty-list")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add items" })).toHaveCount(0);
+
+  const other = await browser.newContext();
+  await cloud.connect(other);
+  const maker = await other.newPage();
+  await openApp(maker);
+  await expect(maker.getByTestId("empty-list")).toBeVisible();
+  await openCatalog(maker);
+  await row(maker, "Sugar").getByRole("button").first().click();
+  await expect.poll(() => cloud.items(thisMonth()).length).toBe(1);
+
+  // The stand-in cloud sends no live updates, so come back to the app the way a phone does.
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(cards(page)).toContainText("साखर");
+  await page.getByRole("checkbox", { name: "साखर in cart" }).click();
+  await expect.poll(() => cloud.items(thisMonth())[0].checked).toBe(true);
+  await maker.getByTestId("catalog").getByRole("button", { name: "Done" }).click();
+  await maker.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(maker.getByTestId("section-completed")).toContainText("साखर");
+  await other.close();
+});
+
+test("the Shopper can open an earlier month and finish a list", async ({ page }) => {
+  await openApp(page, {
+    "grocery-monthly-lists": { "2026-01": { items: list["grocery-monthly-lists"][thisMonth()].items } },
+  }, "shopper");
+  await page.getByRole("button", { name: "Open January 2026" }).click();
+  await expect(page.getByLabel("Month", { exact: true })).toHaveValue("2026-01");
+  await page.getByRole("checkbox").first().click();
+  await page.getByRole("checkbox").first().click();
+  await page.getByRole("button", { name: "Go to the cart" }).click();
+  await expect(page.getByTestId("cart-total")).toHaveText("₹90");
 });

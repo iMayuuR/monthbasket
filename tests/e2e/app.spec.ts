@@ -1,4 +1,4 @@
-import { entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
+import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
 test("the password screen does not show the password", async ({ page }) => {
   await page.goto("/");
@@ -201,7 +201,7 @@ test.describe("cloud sync", () => {
     await cloud.connect(other);
     const phone = await other.newPage();
     await openApp(phone, {}, "shopper");
-    await expect(entries(phone)).toContainText("साखर");
+    await expect(cards(phone)).toContainText("साखर");
     await phone.getByRole("checkbox").click();
     await expect.poll(() => cloud.items(thisMonth())[0].checked).toBe(true);
 

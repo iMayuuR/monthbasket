@@ -49,8 +49,7 @@ export default function MonthSummary({ role, costs, budget, onBudget, onAddBill,
 
       {role === "shopper" ? (
         <div className="mt-4 flex gap-2">
-          {/* Phones have this button in the bar at the bottom. */}
-          <Button variant="primary" className="hidden flex-1 lg:inline-flex" onClick={onAddBill}>
+          <Button variant="primary" className="flex-1" onClick={onAddBill}>
             <ScanLine className="h-5 w-5" /> Scan bill
           </Button>
           <Button className="flex-1 bg-raised" onClick={onOpenBills}>
