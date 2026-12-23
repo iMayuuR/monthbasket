@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { MonthlyItem } from "@/types";
+import { priceUnit } from "@/lib/pricing/line-total";
 import { quantityOptions } from "@/lib/quantities";
 import { Estimate, EstimateSource } from "@/lib/pricing/bills";
 import { formatRupees } from "@/lib/utils";
@@ -65,7 +66,14 @@ function ItemFields({ item, estimateOf, onClose, onQuantity, onPrice, onRemove }
 
   return (
     <>
-      <QuantityPicker options={options} value={item.quantity} onPick={(quantity) => onQuantity(item, quantity)} />
+      <QuantityPicker
+        options={options}
+        value={item.quantity}
+        onPick={(quantity) => {
+          if (priceUnit(quantity) !== unit) setPrice("");
+          onQuantity(item, quantity);
+        }}
+      />
 
       <label htmlFor="item-price" className="mb-1.5 mt-6 block font-semibold">
         Price for 1 {unit}

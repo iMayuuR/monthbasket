@@ -7,7 +7,7 @@ import { categoryMarathi, sortCategories } from "@/lib/categories";
 import { normalizeName, sameItem } from "@/lib/grocery-data";
 import { defaultQuantity } from "@/lib/quantities";
 import { AiChange, reviewCatalog, suggestItems } from "@/services/ai";
-import { cn, groupBy } from "@/lib/utils";
+import { cn, formatRupees, groupBy } from "@/lib/utils";
 import AiReviewSheet from "./AiReviewSheet";
 import CatalogItemForm from "./CatalogItemForm";
 import { ToastMessage } from "./Toast";
@@ -19,6 +19,12 @@ interface GroceryCatalogProps {
   monthName: string;
   catalog: GroceryItem[];
   list: MonthlyItem[];
+  /** Expected cost of the whole list. */
+  listTotal: number;
+  /** Expected cost of a catalog item in the given quantity. */
+  priceOf: (item: GroceryItem, quantity: string) => number;
+  /** Cost of an entry already on the list. */
+  totalOf: (entry: MonthlyItem) => number;
   onAdd: (item: GroceryItem, quantity: string) => void;
   onOpenItem: (item: MonthlyItem) => void;
   onRemove: (item: MonthlyItem) => void;
@@ -47,6 +53,9 @@ export default function GroceryCatalog({
   monthName,
   catalog,
   list,
+  listTotal,
+  priceOf,
+  totalOf,
   onAdd,
   onOpenItem,
   onRemove,
@@ -137,7 +146,17 @@ export default function GroceryCatalog({
               <span data-testid="catalog-list-count" className="block text-lg font-bold">
                 {list.length} {list.length === 1 ? "item" : "items"}
               </span>
-              <span className="text-muted">in {monthName}</span>
+              <span className="text-muted">
+                in {monthName}
+                {list.length > 0 && (
+                  <>
+                    {" · "}
+                    <span data-testid="catalog-list-total" className="whitespace-nowrap font-semibold text-ink">
+                      approx {formatRupees(listTotal)}
+                    </span>
+                  </>
+                )}
+              </span>
             </p>
             <Button variant="primary" size="lg" onClick={onClose}>
               Done
@@ -194,18 +213,22 @@ export default function GroceryCatalog({
               {categoryMarathi(name)} <span className="font-normal text-muted">{name}</span>
             </h3>
             <ul className="divide-y divide-line border-y border-line">
-              {groups[name].map((item) => (
-                <CatalogRow
-                  key={item.id}
-                  item={item}
-                  entry={findInList(list, item)}
-                  editing={editing}
-                  onEdit={() => setForm(item)}
-                  onAdd={onAdd}
-                  onOpenItem={onOpenItem}
-                  onRemove={onRemove}
-                />
-              ))}
+              {groups[name].map((item) => {
+                const entry = findInList(list, item);
+                return (
+                  <CatalogRow
+                    key={item.id}
+                    item={item}
+                    entry={entry}
+                    price={entry ? totalOf(entry) : priceOf(item, defaultQuantity(item))}
+                    editing={editing}
+                    onEdit={() => setForm(item)}
+                    onAdd={onAdd}
+                    onOpenItem={onOpenItem}
+                    onRemove={onRemove}
+                  />
+                );
+              })}
             </ul>
           </section>
         ))}
@@ -267,6 +290,7 @@ export default function GroceryCatalog({
 interface CatalogRowProps {
   item: GroceryItem;
   entry?: MonthlyItem;
+  price: number;
   editing: boolean;
   onEdit: () => void;
   onAdd: (item: GroceryItem, quantity: string) => void;
@@ -275,9 +299,18 @@ interface CatalogRowProps {
 }
 
 /** One tap adds the usual quantity. A second tap opens the entry to change it. */
-function CatalogRow({ item, entry, editing, onEdit, onAdd, onOpenItem, onRemove }: CatalogRowProps) {
+function CatalogRow({ item, entry, price, editing, onEdit, onAdd, onOpenItem, onRemove }: CatalogRowProps) {
   const quantity = defaultQuantity(item);
   const onClick = editing ? onEdit : entry ? () => onOpenItem(entry) : () => onAdd(item, quantity);
+
+  const amount = (
+    <span className="text-right leading-snug">
+      <span className="block">{entry ? entry.quantity : quantity}</span>
+      <span data-testid="catalog-price" className="block font-normal text-muted">
+        ~{formatRupees(price)}
+      </span>
+    </span>
+  );
 
   return (
     <li
@@ -296,11 +329,11 @@ function CatalogRow({ item, entry, editing, onEdit, onAdd, onOpenItem, onRemove 
         ) : entry ? (
           <span className="flex shrink-0 items-center gap-1.5 font-semibold text-accent">
             <Check className="h-5 w-5" strokeWidth={3} aria-label={entry.checked ? "Bought" : "In list"} />
-            {entry.quantity}
+            {amount}
           </span>
         ) : (
           <span className="flex shrink-0 items-center gap-1.5 text-muted">
-            {quantity}
+            {amount}
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-ink">
               <Plus className="h-5 w-5" strokeWidth={2.5} aria-label="Add" />
             </span>

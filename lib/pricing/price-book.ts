@@ -3,7 +3,8 @@
  *
  * Staples follow the all-India retail averages published by the Department of
  * Consumer Affairs (fcainfoweb.nic.in, 22 Dec 2026), nudged up to supermarket
- * packs using bigbasket's listed prices. Branded and household items are
+ * packs using bigbasket's listed prices. Toor, urad and chana dal are Mumbai
+ * retail prices reported on 29 Nov 2026. Branded and household items are
  * approximate shelf prices.
  */
 
@@ -14,6 +15,8 @@ export interface UnitPrice {
   perPack?: number;
   /** Size of one pack in kg or litres. */
   pack?: number;
+  /** ₹ per गोण (sack). */
+  perSack?: number;
 }
 
 interface BookEntry extends UnitPrice {
@@ -33,7 +36,8 @@ const piece = (key: string, perPack: number, aliases: string): BookEntry => ({
 
 const BOOK: BookEntry[] = [
   // Grains and flours
-  loose("rice", 60, 1, "rice|तांदूळ|तांदुळ|चावल|kolam|sona masoori"),
+  // The sack price is what the family pays, Dec 2026.
+  { ...loose("rice", 60, 1, "rice|तांदूळ|तांदुळ|चावल|kolam|sona masoori"), perSack: 1900 },
   loose("basmati", 130, 1, "basmati|basmati rice|बासमती|बासमती तांदूळ"),
   loose("rice-flour", 60, 0.5, "rice flour|तांदळाचे पीठ|तांदूळ पीठ"),
   loose("wheat", 38, 1, "wheat|गहू|गेहूं"),
@@ -52,13 +56,13 @@ const BOOK: BookEntry[] = [
   loose("besan", 102, 0.5, "besan|gram flour|बेसन"),
 
   // Pulses
-  loose("toor-dal", 150, 1, "toor dal|tur dal|arhar dal|toor|tur|arhar|pigeon pea|pigeon peas|तूरडाळ|तूर डाळ|तुरडाळ"),
+  loose("toor-dal", 157, 1, "toor dal|tur dal|arhar dal|toor|tur|arhar|pigeon pea|pigeon peas|तूरडाळ|तूर डाळ|तुरडाळ"),
   loose("moong-dal", 130, 0.5, "moong dal|mung dal|green gram|peeled green gram|मुगडाळ|मूगडाळ|मूग डाळ|साल काढलेली मुगडाळ"),
   loose("moong-chilka", 135, 0.5, "moong chilka|moong dal chilka|split green gram|split green moong dal|साल वाली मूगडाळ|सालवाली मूगडाळ"),
   loose("moong", 145, 0.5, "moong|moong whole|green moong|whole green gram|मूग|हिरवे मूग"),
   loose("masoor-dal", 98, 0.5, "masoor|masoor dal|red lentil|red lentils|मसूर|मसूरडाळ|मसूर डाळ"),
-  loose("urad-dal", 135, 0.5, "urad|urad dal|udid|black gram|उडीद|उडीदडाळ|उडीद डाळ"),
-  loose("chana-dal", 100, 0.5, "chana dal|gram dal|bengal gram|चणाडाळ|चणा डाळ|हरभरा डाळ"),
+  loose("urad-dal", 155, 0.5, "urad|urad dal|udid|black gram|उडीद|उडीदडाळ|उडीद डाळ"),
+  loose("chana-dal", 117, 0.5, "chana dal|gram dal|bengal gram|चणाडाळ|चणा डाळ|हरभरा डाळ"),
   loose("chana", 100, 0.5, "chana|kala chana|brown chickpeas|चणे|चणा|हरभरे"),
   loose("chole", 180, 0.5, "chole|kabuli chana|chickpeas|chickpea|छोले|काबुली चणे"),
   loose("rajma", 200, 0.5, "rajma|kidney beans|राजमा"),
@@ -158,6 +162,9 @@ const BOOK: BookEntry[] = [
   piece("insect-spray", 210, "hit|mosquito spray|insect spray|हिट"),
   piece("mosquito-repellent", 85, "good knight|all out|mosquito repellent|गुडनाईट"),
   piece("incense", 55, "agarbatti|incense|अगरबत्ती"),
+  piece("matchbox", 20, "matchbox|काडेपेटी|माचिस"),
+  piece("camphor", 60, "camphor|kapur|कापूर"),
+  piece("cotton-wicks", 30, "cotton wicks|फुलवाती|वाती"),
 ];
 
 /** Rough guesses for things the book has never heard of. */

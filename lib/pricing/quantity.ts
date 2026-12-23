@@ -3,7 +3,7 @@
  * "500 gm", "2 x 500 g", "अर्धा", "पाव", "१ लिटर", "4", "1 packet".
  */
 
-export type PriceUnit = "kg" | "litre" | "piece";
+export type PriceUnit = "kg" | "litre" | "piece" | "गोण";
 
 export interface Quantity {
   unit: PriceUnit;
@@ -24,7 +24,7 @@ const addUnits = (unit: PriceUnit, factor: number, names: string) => {
 addUnits("kg", 1, "kg kgs kilo kilos kilogram kilograms किलो किग्रा केजी");
 addUnits("kg", 0.001, "g gm gms gr grm gram grams ग्रॅम ग्राम ग्रा");
 addUnits("kg", 0.933, "सेर");
-addUnits("kg", 3.2, "gon");
+addUnits("गोण", 1, "गोण गोणी गोणि gon goni sack sacks");
 addUnits("kg", 14.5, "shep");
 addUnits("litre", 1, "l lt ltr ltrs litre litres liter liters लिटर लीटर ली");
 addUnits("litre", 0.001, "ml मिली एमएल");

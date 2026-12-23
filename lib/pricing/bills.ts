@@ -49,6 +49,7 @@ const weighted = (values: number[]) => {
 export function observePrice(line: Pick<BillLine, "quantity" | "amount">): UnitPrice | undefined {
   const quantity = quantityOf(line.quantity);
   if (!(line.amount > 0) || !(quantity.amount > 0)) return undefined;
+  if (quantity.unit === "गोण") return { perSack: line.amount / quantity.amount };
   if (quantity.unit === "piece") return { perPack: line.amount / quantity.amount };
   return {
     perBase: line.amount / quantity.amount,
@@ -77,11 +78,14 @@ export function learnPrices(bills: Bill[]): LearnedPrices {
     const pack = pick("pack")[0];
     const perPack = observations
       .filter((o) => o.price.pack === pack || o.price.pack === undefined)
-      .map((o) => o.price.perPack!);
+      .map((o) => o.price.perPack)
+      .filter((v): v is number => v !== undefined);
+    const perSack = pick("perSack");
     learned[key] = {
       perBase: perBase.length ? weighted(perBase) : undefined,
       perPack: perPack.length ? weighted(perPack) : undefined,
       pack,
+      perSack: perSack.length ? weighted(perSack) : undefined,
       lastBought: observations[0].date,
       timesBought: observations.length,
     };
@@ -99,7 +103,13 @@ export interface Estimate {
   source: EstimateSource;
 }
 
+/** An assumed sack size, for a rough estimate until a real sack price is known. */
+const KG_PER_SACK = 25;
+
 function unitRate(quantity: Quantity, price: UnitPrice): number | undefined {
+  if (quantity.unit === "गोण") {
+    return price.perSack ?? (price.perBase !== undefined ? price.perBase * KG_PER_SACK : undefined);
+  }
   if (quantity.unit === "piece") {
     return price.perPack ?? (price.perBase !== undefined && price.pack ? price.perBase * price.pack : undefined);
   }
@@ -108,9 +118,13 @@ function unitRate(quantity: Quantity, price: UnitPrice): number | undefined {
 
 export interface PriceContext {
   learned: LearnedPrices;
-  /** Rates the family typed, by catalog item id. A newer bill removes them. */
+  /** Rates the family typed, by typedKey(). A newer bill removes them. */
   typed: Record<string, number>;
 }
+
+/** A sack rate is kept apart from the same item's rate per kg. */
+export const typedKey = (catalogItemId: number, quantity?: string): string =>
+  quantityOf(quantity).unit === "गोण" ? `${catalogItemId}:sack` : String(catalogItemId);
 
 type EstimableItem = NamedItem & { price?: number; quantity?: string; catalogItemId?: number };
 
@@ -124,18 +138,20 @@ export function estimateItem(item: EstimableItem, context: PriceContext): Estima
     total: rate * quantity.amount,
   });
 
-  const typed = item.price ?? context.typed[item.catalogItemId ?? -1];
+  const typed = item.price ?? context.typed[typedKey(item.catalogItemId ?? -1, item.quantity)];
   if (typed != null) return result(typed, "manual");
 
   const book = findInBook(item);
   const learned = context.learned[priceKey(item)];
-  if (learned) {
+  // A known sack price beats one worked out from a bill's price per kg.
+  const sackFromBook = quantity.unit === "गोण" && !learned?.perSack && book?.perSack;
+  if (learned && !sackFromBook) {
     const rate = unitRate(quantity, { ...learned, pack: learned.pack ?? book?.pack });
-    if (rate !== undefined) return result(rate, "bill");
+    if (rate !== undefined) return result(rate, quantity.unit === "गोण" && !learned.perSack ? "guess" : "bill");
   }
 
   const bookRate = book && unitRate(quantity, book);
-  if (bookRate !== undefined) return result(bookRate, "market");
+  if (bookRate !== undefined) return result(bookRate, quantity.unit === "गोण" && !book?.perSack ? "guess" : "market");
 
   const guess = categoryPrice(item.category);
   return result(unitRate(quantity, guess) ?? 0, "guess");

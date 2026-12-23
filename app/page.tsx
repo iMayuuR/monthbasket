@@ -10,7 +10,8 @@ import { useCloudSync } from "@/hooks/useCloudSync";
 import { useItemPrices } from "@/hooks/useItemPrices";
 import { useMonthlyLists } from "@/hooks/useMonthlyLists";
 import { monthKey, monthLabel } from "@/lib/months";
-import { Bill, PriceContext, estimateItem, monthCosts } from "@/lib/pricing/bills";
+import { Bill, PriceContext, estimateItem, monthCosts, typedKey } from "@/lib/pricing/bills";
+import { priceUnit } from "@/lib/pricing/line-total";
 import { rememberQuantity } from "@/lib/quantities";
 import { shareList } from "@/lib/share-list";
 import AddBillSheet from "@/components/billing/AddBillSheet";
@@ -124,21 +125,29 @@ function Basket() {
   };
 
   const changeQuantity = (item: MonthlyItem, quantity: string) => {
-    months.updateItem(month, item.id, { quantity });
+    // A rate per kg means nothing per गोण, so a typed price goes when the unit changes.
+    const sameUnit = priceUnit(quantity) === priceUnit(item.quantity);
+    months.updateItem(month, item.id, sameUnit ? { quantity } : { quantity, price: undefined });
     rememberQuantity(item.marathiName, quantity);
   };
 
   const changePrice = (item: MonthlyItem, price: number | undefined) => {
     months.updateItem(month, item.id, { price });
-    if (price !== undefined && item.catalogItemId) prices.setItemPrice(item.catalogItemId, price);
+    if (price !== undefined && item.catalogItemId) {
+      prices.setItemPrice(typedKey(item.catalogItemId, item.quantity), price);
+    }
   };
 
   const saveBill = async (bill: Bill, photos: Blob[]) => {
     setPanel(null);
-    const bought = new Set(bill.lines.map((line) => line.itemId));
-    months.checkItems(month, bought);
+    months.checkItems(month, new Set(bill.lines.map((line) => line.itemId)));
     // What was really paid replaces older typed prices.
-    prices.forget(items.filter((item) => bought.has(item.id)).map((item) => item.catalogItemId));
+    prices.forget(
+      bill.lines.flatMap((line) => {
+        const id = items.find((item) => item.id === line.itemId)?.catalogItemId;
+        return id ? [typedKey(id, line.quantity)] : [];
+      })
+    );
     const photoSaved = await billing.addBill(bill, photos);
     setToast({ text: photoSaved ? "Bill saved, prices updated" : "Bill saved, but there was no space for the photo" });
   };
@@ -261,6 +270,11 @@ function Basket() {
           monthName={monthName}
           catalog={catalog.items}
           list={items}
+          listTotal={costs.estimated}
+          priceOf={(item, quantity) =>
+            estimateItem({ ...item, name: item.englishName, catalogItemId: item.id, quantity }, priceContext).total
+          }
+          totalOf={(entry) => totalOf(entry) ?? 0}
           onAdd={addItem}
           onOpenItem={(item) => setOpenItemId(item.id)}
           onRemove={removeItem}

@@ -13,8 +13,8 @@ const list = {
     [thisMonth()]: { items: [item(1, "तूरडाळ", "Toor Dal", "2 kg"), item(2, "साखर", "Sugar", "1 kg"), item(3, "मैदा", "Maida", "500 gm")] },
   },
 };
-// Price book: 2 x 150 + 61 + 22.5
-const ESTIMATE = "₹384";
+// Price book: 2 x 157 + 61 + 22.5
+const ESTIMATE = "₹398";
 
 const SCAN = {
   isBill: true,
@@ -122,7 +122,7 @@ test("a bill can be typed in, and closing it by mistake asks first", async ({ pa
 test("the budget counts money paid plus what is left to buy", async ({ page }) => {
   await openApp(page, list);
   await page.getByLabel("Budget for the month").fill("500");
-  await expect(page.getByTestId("budget-left")).toHaveText("₹117 left");
+  await expect(page.getByTestId("budget-left")).toHaveText("₹103 left");
   await scanAndSave(page);
   await expect(page.getByTestId("budget-left")).toHaveText("₹33 left"); // 500 - 445 - 22.5
 });

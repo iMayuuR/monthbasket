@@ -15,6 +15,12 @@ const BY_CATEGORY: Record<string, string[]> = {
 };
 const DEFAULT = ["1 piece", "2 pieces", "1 packet", "2 packets", "500 gm", "1 kg"];
 
+const SACKS = ["1 गोण", "2 गोण", "3 गोण"];
+const RICE_ID = 1;
+
+/** Rice is bought by the sack, never by the kilo. */
+const soldBySack = (item: GroceryItem) => item.id === RICE_ID || (item.typicalQuantity ?? "").includes("गोण");
+
 const PREFS_KEY = "user-quantity-preferences";
 
 function readPrefs(): Record<string, string[]> {
@@ -33,11 +39,16 @@ export function rememberQuantity(itemName: string, quantity: string) {
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 }
 
+const recentSacks = (item: GroceryItem) =>
+  (readPrefs()[item.marathiName] ?? []).filter((quantity) => quantity.includes("गोण"));
+
 export function defaultQuantity(item: GroceryItem): string {
+  if (soldBySack(item)) return recentSacks(item)[0] ?? SACKS[0];
   return readPrefs()[item.marathiName]?.[0] ?? (item.typicalQuantity || "1 piece");
 }
 
 export function quantityOptions(item: GroceryItem): string[] {
+  if (soldBySack(item)) return [...new Set([...SACKS, ...recentSacks(item)])];
   const options = [
     ...(readPrefs()[item.marathiName] ?? []),
     ...(item.typicalQuantity ? [item.typicalQuantity] : []),

@@ -14,7 +14,8 @@ They shop at Reliance Fresh and JioMart. Every item has:
   Ghee is Dairy. Nuts, pickle and biscuits are Snacks. Soap for bathing is Personal Care;
   soap for clothes or dishes is Household. Use Other only when nothing fits.
 - typicalQuantity: what a family of four buys for a month, as a number and a unit.
-  Units: gm, kg, ml, litre, piece, pieces, packet, packets, bottle, bottles, box, dozen.
+  Units: gm, kg, ml, litre, piece, pieces, packet, packets, bottle, bottles, box, dozen, गोण.
+  Rice is bought by the sack, so its typicalQuantity is "1 गोण". Never change that to kg.
 - suggestedQuantities: 4 to 6 pack sizes that stores really sell, in the same format.
 Names never contain a quantity.`;
 
