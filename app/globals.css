@@ -20,16 +20,16 @@
 .dark {
   color-scheme: dark;
   --bg: 0 0 0;
-  --surface: 17 19 17;
-  --raised: 32 36 32;
-  --line: 42 47 42;
-  --ink: 243 246 241;
-  --muted: 157 167 153;
-  --accent: 66 214 124;
-  --accent-ink: 0 30 13;
-  --accent-soft: 11 44 25;
-  --danger: 255 122 112;
-  --danger-soft: 56 17 15;
+  --surface: 19 18 17;
+  --raised: 37 35 33;
+  --line: 48 45 42;
+  --ink: 247 245 242;
+  --muted: 168 162 155;
+  --accent: 247 126 45; /* Cosmic Orange */
+  --accent-ink: 32 12 0;
+  --accent-soft: 54 25 7;
+  --danger: 255 105 125; /* pinker than the accent, so the two stay apart */
+  --danger-soft: 60 12 24;
 }
 
 @layer base {
