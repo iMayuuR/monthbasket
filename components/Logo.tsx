@@ -1,21 +1,19 @@
-/**
- * The MonthBasket mark: a basket whose front is a month grid with one day ticked.
- * Same drawing as public/logo.svg, but it follows the theme's accent colour.
- */
+/** The MonthBasket mark, a basket with the shopping ticked off. Same drawing as public/logo.svg. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 512 512" aria-hidden="true" className={className}>
-      <rect width="512" height="512" rx="116" className="fill-accent" />
-      <path d="M158 218 214 112M354 218 298 112" fill="none" stroke="#fff" strokeWidth="30" strokeLinecap="round" />
-      <path d="M96 196h320a20 20 0 0 1 20 20v18a20 20 0 0 1-20 20H96a20 20 0 0 1-20-20v-18a20 20 0 0 1 20-20Z" fill="#fff" />
-      <path d="M108 270h296l-27 122a36 36 0 0 1-35 28H170a36 36 0 0 1-35-28Z" fill="#fff" />
-      <g className="fill-accent">
-        <rect x="162" y="298" width="36" height="32" rx="8" />
-        <rect x="217" y="298" width="36" height="32" rx="8" />
-        <rect x="168" y="354" width="36" height="32" rx="8" />
-        <rect x="217" y="354" width="36" height="32" rx="8" />
-      </g>
-      <path d="m276 342 26 28 48-60" fill="none" className="stroke-[#ffb020] dark:stroke-black" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="512" height="512" rx="116" fill="#f77e2d" />
+      <path d="M152 214 216 106M360 214 296 106" fill="none" stroke="#fff" strokeWidth="34" strokeLinecap="round" />
+      <rect x="68" y="188" width="376" height="66" rx="24" fill="#fff" />
+      <path d="M98 274h316l-29 122a42 42 0 0 1-41 32H168a42 42 0 0 1-41-32Z" fill="#fff" />
+      <path
+        d="m196 346 42 42 80-82"
+        fill="none"
+        stroke="#f77e2d"
+        strokeWidth="36"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

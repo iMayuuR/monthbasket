@@ -11,15 +11,21 @@ const mukta = Mukta({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://monthbasket.vercel.app"),
   title: "MonthBasket",
   description: "The family's monthly grocery list, in Marathi and English",
   manifest: "/manifest.json",
   icons: {
     icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
       { url: "/logo.svg", type: "image/svg+xml" },
-      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
     ],
-    apple: "/apple-touch-icon.png",
+    apple: "/icons/basket-apple-180.png",
+  },
+  openGraph: {
+    title: "MonthBasket",
+    description: "The family's monthly grocery list",
+    images: [{ url: "/icons/share.png", width: 1200, height: 630 }],
   },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "MonthBasket" },
 };
