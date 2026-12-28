@@ -10,7 +10,8 @@ import { useCloudSync } from "@/hooks/useCloudSync";
 import { useItemPrices } from "@/hooks/useItemPrices";
 import { useMonthlyLists } from "@/hooks/useMonthlyLists";
 import { Role, useRole } from "@/hooks/useRole";
-import { monthKey, monthLabel } from "@/lib/months";
+import { useToday } from "@/hooks/useToday";
+import { listMonthKey, monthKey, monthLabel } from "@/lib/months";
 import { Bill, PriceContext, estimateItem, monthCosts, typedKey } from "@/lib/pricing/bills";
 import { priceUnit } from "@/lib/pricing/line-total";
 import { rememberQuantity } from "@/lib/quantities";
@@ -81,7 +82,8 @@ interface BasketProps {
 
 function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   const shopping = role === "shopper";
-  const [month, setMonth] = useState(() => monthKey(new Date()));
+  // The month someone is working in, or null to follow the calendar.
+  const [chosenMonth, setMonth] = useState<string | null>(null);
   const [tab, setTab] = useState<ShopperTab>("buy");
   const [panel, setPanel] = useState<"catalog" | "settings" | "month" | "add-bill" | "bills" | null>(null);
   const [openItemId, setOpenItemId] = useState<number | null>(null);
@@ -106,9 +108,16 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
     setBills: billing.setBills,
   });
 
+  const busy = panel !== null || openItemId !== null || confirm !== null || billToDelete !== null;
+  const today = useToday(busy, () => setMonth(null));
+  const thisMonth = monthKey(today);
+  const listMonth = listMonthKey(today);
+  // The Shopper stays on this month until the next list has something to buy.
+  const month = chosenMonth ?? (shopping && !lists[listMonth]?.items.length ? thisMonth : listMonth);
+
   const monthKeys = useMemo(
-    () => [...new Set([...Object.keys(lists), month, monthKey(new Date())])].sort().reverse(),
-    [lists, month]
+    () => [...new Set([...Object.keys(lists), month, thisMonth, listMonth])].sort().reverse(),
+    [lists, month, thisMonth, listMonth]
   );
   const data = lists[month] ?? { items: [] };
   const { items } = data;
@@ -204,7 +213,7 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
     if (confirm === "clear") months.clearMonth(month);
     if (confirm === "delete") {
       months.deleteMonth(month);
-      setMonth(monthKey(new Date()));
+      setMonth(null);
     }
     setToast({
       text: confirm === "clear" ? "List cleared" : `${monthName} deleted`,
@@ -227,13 +236,19 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   );
 
   return (
-    <div data-testid={`${role}-view`} className="animate-fade-in pb-32 lg:pb-12">
+    <div
+      data-testid={`${role}-view`}
+      className="animate-fade-in pb-32 lg:pb-12"
+      // From the first tap the month stays put, so a list that syncs in cannot swap the screen mid-shopping.
+      onClickCapture={() => setMonth(month)}
+    >
       <Header
         syncStatus={sync.status}
         onOpenSettings={() => setPanel("settings")}
         role={role}
         onSwitchRole={() => {
           setTab("buy");
+          setMonth(null);
           onSwitchRole();
         }}
       />

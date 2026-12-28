@@ -1,4 +1,8 @@
 import { BrowserContext, expect, Page, test as base } from "@playwright/test";
+import { monthKey } from "@/lib/months";
+
+/** The date in every test, early enough in the month that the next list is not open yet. */
+export const TODAY = new Date(2026, 11, 10, 12);
 
 type Row = Record<string, any>;
 
@@ -9,6 +13,7 @@ export class FakeCloud {
   failing = false;
 
   async connect(context: BrowserContext) {
+    await context.clock.setFixedTime(TODAY);
     await context.route("http://cloud.test/**", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
@@ -92,7 +97,4 @@ export const cards = (page: Page) => page.getByTestId("shopper-item");
 
 export const entries = (page: Page) => page.getByTestId("monthly-item");
 
-export const thisMonth = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-};
+export const thisMonth = () => monthKey(TODAY);
