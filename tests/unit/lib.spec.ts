@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { BASE_GROCERY_ITEMS } from "@/lib/base-items";
 import { CATEGORIES } from "@/lib/categories";
 import { applyOverlay, overlayFromLegacy } from "@/lib/grocery-data";
-import { nextMonthKey } from "@/lib/months";
+import { listMonthKey, nextMonthKey } from "@/lib/months";
 import { lineTotal, parseQuantity } from "@/lib/pricing/line-total";
 import { diffRecords, mergeLists } from "@/lib/sync-merge";
 import { MonthlyItem } from "@/types";
@@ -114,4 +114,12 @@ test.describe("merging two devices", () => {
   test("nothing is written when both sides agree", () => {
     expect(diffRecords(month(entry(1)), month(entry(1)))).toEqual({ changed: {}, removed: [] });
   });
+});
+
+test("the next month's list opens on the 16th", () => {
+  expect(listMonthKey(new Date(2026, 11, 1))).toBe("2026-12");
+  expect(listMonthKey(new Date(2026, 11, 15, 23, 59))).toBe("2026-12");
+  expect(listMonthKey(new Date(2026, 11, 16))).toBe("2027-01");
+  expect(listMonthKey(new Date(2027, 0, 1))).toBe("2027-01");
+  expect(listMonthKey(new Date(2027, 0, 31))).toBe("2027-02");
 });

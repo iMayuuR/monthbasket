@@ -1,7 +1,7 @@
 import { Page } from "@playwright/test";
-import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
+import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth, TODAY } from "../fixtures";
 
-const today = () => new Date().toLocaleDateString("en-CA");
+const today = () => TODAY.toLocaleDateString("en-CA");
 
 const item = (id: number, marathiName: string, name: string, quantity: string) => ({
   id, catalogItemId: 1000 + id, marathiName, name, category: "Pulses", quantity, checked: false,
