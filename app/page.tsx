@@ -82,7 +82,7 @@ interface BasketProps {
 
 function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   const shopping = role === "shopper";
-  // The month someone is working in, or null to follow the calendar.
+  // The month someone picked, or null to follow the calendar. Both roles share it.
   const [chosenMonth, setMonth] = useState<string | null>(null);
   const [tab, setTab] = useState<ShopperTab>("buy");
   const [panel, setPanel] = useState<"catalog" | "settings" | "month" | "add-bill" | "bills" | null>(null);
@@ -112,8 +112,7 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   const today = useToday(busy, () => setMonth(null));
   const thisMonth = monthKey(today);
   const listMonth = listMonthKey(today);
-  // The Shopper stays on this month until the next list has something to buy.
-  const month = chosenMonth ?? (shopping && !lists[listMonth]?.items.length ? thisMonth : listMonth);
+  const month = chosenMonth ?? listMonth;
 
   const monthKeys = useMemo(
     () => [...new Set([...Object.keys(lists), month, thisMonth, listMonth])].sort().reverse(),
@@ -236,19 +235,13 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   );
 
   return (
-    <div
-      data-testid={`${role}-view`}
-      className="animate-fade-in pb-32 lg:pb-12"
-      // From the first tap the month stays put, so a list that syncs in cannot swap the screen mid-shopping.
-      onClickCapture={() => setMonth(month)}
-    >
+    <div data-testid={`${role}-view`} className="animate-fade-in pb-32 lg:pb-12">
       <Header
         syncStatus={sync.status}
         onOpenSettings={() => setPanel("settings")}
         role={role}
         onSwitchRole={() => {
           setTab("buy");
-          setMonth(null);
           onSwitchRole();
         }}
       />
