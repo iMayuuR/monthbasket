@@ -13,6 +13,7 @@ import { Role, useRole } from "@/hooks/useRole";
 import { useToday } from "@/hooks/useToday";
 import { listMonthKey, monthKey, monthLabel } from "@/lib/months";
 import { Bill, PriceContext, estimateItem, monthCosts, typedKey } from "@/lib/pricing/bills";
+import { MARKET_UPDATED } from "@/lib/pricing/market";
 import { priceUnit } from "@/lib/pricing/line-total";
 import { rememberQuantity } from "@/lib/quantities";
 import { shareList } from "@/lib/share-list";
@@ -28,6 +29,7 @@ import { Logo } from "@/components/Logo";
 import MonthlyList from "@/components/MonthlyList";
 import MonthSelector from "@/components/MonthSelector";
 import MonthSummary from "@/components/MonthSummary";
+import PriceUpdateSheet from "@/components/PriceUpdateSheet";
 import RoleScreen from "@/components/RoleScreen";
 import ShopperView, { ShopperTab } from "@/components/ShopperView";
 import SettingsSheet from "@/components/SettingsSheet";
@@ -85,7 +87,7 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
   // The month someone picked, or null to follow the calendar. Both roles share it.
   const [chosenMonth, setMonth] = useState<string | null>(null);
   const [tab, setTab] = useState<ShopperTab>("buy");
-  const [panel, setPanel] = useState<"catalog" | "settings" | "month" | "add-bill" | "bills" | null>(null);
+  const [panel, setPanel] = useState<"catalog" | "settings" | "price-update" | "month" | "add-bill" | "bills" | null>(null);
   const [openItemId, setOpenItemId] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<"clear" | "delete" | null>(null);
   const [billToDelete, setBillToDelete] = useState<Bill | null>(null);
@@ -181,6 +183,28 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
     if (price !== undefined && item.catalogItemId) {
       prices.setItemPrice(typedKey(item.catalogItemId, item.quantity), price);
     }
+  };
+
+  const applyMarketPrices = (found: Record<string, number>, count: number) => {
+    const next = { ...found, [MARKET_UPDATED]: Date.now() };
+    const before = prices.prices;
+    prices.setPrices((prev) => ({ ...prev, ...next }));
+    setPanel(null);
+    setToast({
+      text: `Updated ${count} ${count === 1 ? "price" : "prices"}`,
+      action: {
+        label: "Undo",
+        run: () =>
+          prices.setPrices((prev) => {
+            const restored = { ...prev };
+            for (const key of Object.keys(next)) {
+              if (key in before) restored[key] = before[key];
+              else delete restored[key];
+            }
+            return restored;
+          }),
+      },
+    });
   };
 
   const toggleInCart = (item: MonthlyItem) => {
@@ -387,6 +411,16 @@ function Basket({ role, hidden, onSwitchRole }: BasketProps) {
           syncStatus={sync.status}
           syncError={sync.error}
           onSync={sync.syncNow}
+          pricesUpdated={prices.prices[MARKET_UPDATED]}
+          onUpdatePrices={() => setPanel("price-update")}
+        />
+      )}
+      {panel === "price-update" && (
+        <PriceUpdateSheet
+          catalog={catalog.items}
+          prices={priceContext}
+          onClose={() => setPanel(null)}
+          onApply={applyMarketPrices}
         />
       )}
       {panel === "add-bill" && (

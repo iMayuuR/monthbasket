@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { SyncStatus } from "@/hooks/useCloudSync";
 import { useAuth } from "@/hooks/useAuth";
 import { getUserKey, hasServerKey, saveUserKey } from "@/services/ai";
@@ -12,6 +13,9 @@ interface SettingsSheetProps {
   syncStatus: SyncStatus;
   syncError?: string;
   onSync: () => void;
+  /** When market prices were last updated, in milliseconds. */
+  pricesUpdated?: number;
+  onUpdatePrices: () => void;
 }
 
 const SYNC_TEXT: Record<SyncStatus, string> = {
@@ -21,7 +25,14 @@ const SYNC_TEXT: Record<SyncStatus, string> = {
   error: "Changes are safe on this device but have not reached the cloud.",
 };
 
-export default function SettingsSheet({ onClose, syncStatus, syncError, onSync }: SettingsSheetProps) {
+export default function SettingsSheet({
+  onClose,
+  syncStatus,
+  syncError,
+  onSync,
+  pricesUpdated,
+  onUpdatePrices,
+}: SettingsSheetProps) {
   const { logout } = useAuth();
   const [key, setKey] = useState("");
   const [saved, setSaved] = useState(false);
@@ -43,6 +54,23 @@ export default function SettingsSheet({ onClose, syncStatus, syncError, onSync }
   return (
     <Sheet open onClose={onClose} title="Settings" testId="settings">
       <section>
+        <h3 className="mb-1 text-lg font-bold">Prices</h3>
+        <p className="text-muted">
+          AI looks up today&apos;s prices online, and you approve them.
+          {pricesUpdated && (
+            <>
+              {" "}
+              Last updated{" "}
+              {new Date(pricesUpdated).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.
+            </>
+          )}
+        </p>
+        <Button variant="primary" className="mt-3" onClick={onUpdatePrices}>
+          <Sparkles className="h-5 w-5" /> Update prices with AI
+        </Button>
+      </section>
+
+      <section className="mt-7">
         <h3 className="mb-1 text-lg font-bold">Cloud sync</h3>
         <p className="text-muted">{SYNC_TEXT[syncStatus]}</p>
         {syncError && syncStatus === "error" && <p className="mt-1 break-words text-danger">{syncError}</p>}

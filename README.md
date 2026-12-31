@@ -46,6 +46,9 @@ The tests use a stand-in for Supabase and never touch real data. Set `CHROMIUM_P
 | `app/api/bill-scan` | Reads a bill photo or PDF with AI |
 | `components/billing` | Adding bills, past bills and monthly spending |
 | `lib/pricing/price-book.ts` | Starting prices; update these when they get old |
+| `app/api/price-check` | Looks up today's prices online with AI |
+| `components/PriceUpdateSheet.tsx` | Approving the prices AI found |
+| `lib/pricing/market.ts` | Approved online prices, used instead of the starting ones |
 | `lib/pricing/bills.ts` | Estimates, prices learned from bills, month totals |
 | `lib/pricing/quantity.ts` | Reads quantities such as "500 gm" and "अर्धा" |
 | `app/globals.css` | Theme colours for light and dark |

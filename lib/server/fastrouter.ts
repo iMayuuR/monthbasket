@@ -1,5 +1,5 @@
 import "server-only";
-import { AiError, AiRequest } from "./ai-error";
+import { AiError, AiRequest, parseJson, withSchema } from "./ai-error";
 
 const URL = "https://api.fastrouter.ai/api/v1/chat/completions";
 
@@ -26,18 +26,15 @@ export function toJsonSchema(schema: any): any {
   };
 }
 
-/** Smaller models like to wrap JSON in a code block. */
-const parseJson = (text: string) => JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ""));
-
 /** Tries each model until one answers in JSON before `deadline`. */
-export async function askFastRouter<T>({ prompt, schema, files = [] }: AiRequest, key: string, deadline: number): Promise<T> {
+export async function askFastRouter<T>({ prompt, schema, files = [], search }: AiRequest, key: string, deadline: number): Promise<T> {
   // The answer has to be an object, so a list travels inside one.
   const isList = (schema as { type?: string }).type === "ARRAY";
   const answer = toJsonSchema(
     isList ? { type: "OBJECT", properties: { answer: schema }, required: ["answer"] } : schema
   );
   const content = [
-    { type: "text", text: `${prompt}\n\nAnswer only with JSON that follows this schema:\n${JSON.stringify(answer)}` },
+    { type: "text", text: withSchema(prompt, answer) },
     ...files.map(({ mimeType, base64 }, i) => {
       const data = `data:${mimeType};base64,${base64}`;
       return mimeType === "application/pdf"
@@ -56,7 +53,9 @@ export async function askFastRouter<T>({ prompt, schema, files = [] }: AiRequest
         body: JSON.stringify({
           model,
           messages: [{ role: "user", content }],
-          response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: answer } },
+          ...(search
+            ? { tools: [{ type: "fastrouter:web_search" }] }
+            : { response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: answer } } }),
           temperature: 0.2,
           stream: false,
         }),
@@ -65,7 +64,11 @@ export async function askFastRouter<T>({ prompt, schema, files = [] }: AiRequest
       });
       const data = await response.json();
       if (!response.ok) throw new Error(`${response.status} ${data?.error?.message ?? ""}`);
-      const parsed = parseJson(data.choices[0].message.content);
+      const { message } = data.choices[0];
+      if (search && !message.annotations?.length && !data.usage?.server_tool_use?.web_search_requests) {
+        throw new Error("answered without a web search");
+      }
+      const parsed = parseJson(message.content);
       return isList ? parsed.answer ?? parsed : parsed;
     } catch (error) {
       console.error(`FastRouter ${model}:`, error instanceof Error ? error.message : error);

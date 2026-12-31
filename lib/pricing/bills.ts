@@ -1,4 +1,5 @@
 import { MonthlyItem } from "@/types";
+import { marketPrice } from "./market";
 import { NamedItem, UnitPrice, categoryPrice, findInBook, priceKey } from "./price-book";
 import { PriceUnit, Quantity, readQuantity } from "./quantity";
 
@@ -118,7 +119,10 @@ function unitRate(quantity: Quantity, price: UnitPrice): number | undefined {
 
 export interface PriceContext {
   learned: LearnedPrices;
-  /** Rates the family typed, by typedKey(). A newer bill removes them. */
+  /**
+   * Rates the family typed, by typedKey(). A newer bill removes them.
+   * Market prices found online are here too, by marketKey().
+   */
   typed: Record<string, number>;
 }
 
@@ -132,7 +136,7 @@ type EstimableItem = NamedItem & { price?: number; quantity?: string; catalogIte
 export const believable = (rate: number, unit: PriceUnit): boolean =>
   rate === 0 || rate >= 1 || (unit !== "kg" && unit !== "litre");
 
-/** A typed price, then real bills, then the price book, then a guess from the category. */
+/** A typed price, then real bills, then the market price, then a guess from the category. */
 export function estimateItem(item: EstimableItem, context: PriceContext): Estimate {
   const quantity = quantityOf(item.quantity);
   const result = (rate: number, source: EstimateSource): Estimate => ({
@@ -145,7 +149,7 @@ export function estimateItem(item: EstimableItem, context: PriceContext): Estima
   const typed = item.price ?? context.typed[typedKey(item.catalogItemId ?? -1, item.quantity)];
   if (typed != null && believable(typed, quantity.unit)) return result(typed, "manual");
 
-  const book = findInBook(item);
+  const book = marketPrice(item, context.typed);
   const learned = context.learned[priceKey(item)];
   // A known sack price beats one worked out from a bill's price per kg.
   const sackFromBook = quantity.unit === "गोण" && !learned?.perSack && book?.perSack;

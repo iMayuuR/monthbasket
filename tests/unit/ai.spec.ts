@@ -10,7 +10,7 @@ const gemini = (text: string) => Response.json({ candidates: [{ content: { parts
 const fastRouter = (content: string) => Response.json({ choices: [{ message: { content } }] });
 
 /** Runs one request with every call to the outside answered by `reply`. */
-async function ask(env: Record<string, string>, reply: (url: string, body: any) => Response) {
+async function ask(env: Record<string, string>, reply: (url: string, body: any) => Response, extra = {}) {
   const { generateJson } = require('@/lib/server/ai') as typeof import('@/lib/server/ai');
   const saved = { fetch: globalThis.fetch, env: { ...process.env } };
   const calls: { url: string; body: any }[] = [];
@@ -22,7 +22,7 @@ async function ask(env: Record<string, string>, reply: (url: string, body: any) 
     return reply(url, body);
   }) as typeof fetch;
   try {
-    const answer = await generateJson<any>({ prompt: 'List', schema: LIST, files: PHOTO }).catch((error) => error);
+    const answer = await generateJson<any>({ prompt: 'List', schema: LIST, files: PHOTO, ...extra }).catch((error) => error);
     return { answer, calls };
   } finally {
     globalThis.fetch = saved.fetch;
@@ -63,4 +63,25 @@ test('a FastRouter key without credit still gets the free model', async () => {
 test("when both fail, Gemini's message is shown", async () => {
   const { answer } = await ask(BOTH, () => Response.json({ error: { message: 'no' } }, { status: 429 }));
   expect(answer.message).toContain('limit is used up');
+});
+
+test('a price search accepts only answers that came from the web', async () => {
+  const text = 'Here it is:\n[{"name":"Rice"}]';
+  const grounded = { candidates: [{ content: { parts: [{ text }] }, groundingMetadata: { groundingChunks: [{ web: { uri: 'x' } }] } }] };
+  const live = await ask(BOTH, () => Response.json(grounded), { search: true });
+  expect(live.answer).toEqual([{ name: 'Rice' }]);
+  expect(live.calls[0].body.tools).toEqual([{ google_search: {} }]);
+  expect(live.calls[0].body.generationConfig.responseSchema).toBeUndefined();
+
+  // Gemini answers from memory, so FastRouter searches instead.
+  const backup = await ask(BOTH, (url) =>
+    isGemini(url)
+      ? gemini(text)
+      : Response.json({ choices: [{ message: { content: '{"answer":[{"name":"Dal"}]}' } }], usage: { server_tool_use: { web_search_requests: 2 } } }),
+    { search: true });
+  expect(backup.answer).toEqual([{ name: 'Dal' }]);
+  expect(backup.calls.at(-1)!.body.tools).toEqual([{ type: 'fastrouter:web_search' }]);
+
+  const memory = await ask(BOTH, (url) => (isGemini(url) ? gemini(text) : fastRouter('{"answer":[]}')), { search: true });
+  expect(memory.answer.message).toContain('could not look up prices');
 });
