@@ -89,7 +89,7 @@ export default function PriceUpdateSheet({ catalog, prices, onClose, onApply }: 
         <div role="status" className="py-6">
           <p className="text-lg font-semibold">Looking up today&apos;s prices online</p>
           <p className="mt-1 text-muted">
-            {done} of {items.length} items checked. This can take a few minutes, so keep the app open.
+            {done} of {items.length} items checked. This can take a minute or two, so keep the app open.
           </p>
           <div className="mt-5 h-2 overflow-hidden rounded-full bg-raised">
             <div
@@ -102,7 +102,8 @@ export default function PriceUpdateSheet({ catalog, prices, onClose, onApply }: 
         <>
           <p className="mb-2 text-muted">
             {changes.length === 0 && "AI found no price that changed. "}
-            {result.unchecked > 0 && `${result.unchecked} items could not be checked this time. `}
+            {result.missing > 0 &&
+              `No price was found for ${result.missing} of ${items.length} items, so those stay the same. `}
             Prices you typed and prices from your bills stay as they are.
           </p>
           <ul className="divide-y divide-line">
@@ -138,7 +139,7 @@ function PriceRow({ change, checked, onToggle }: { change: PriceChange; checked:
             {item.marathiName} <span className="font-normal text-muted">{item.englishName}</span>
           </span>
           {site && <span className="block break-words text-muted">{site}</span>}
-          {doubtful && <span className="block text-danger">Big change, so check it before you tick it.</span>}
+          {doubtful && <span className="block text-danger">This may be another product or size, so check it first.</span>}
         </span>
         <span className="shrink-0 text-right leading-snug">
           <span className="block text-lg font-semibold">

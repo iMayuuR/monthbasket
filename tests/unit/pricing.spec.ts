@@ -272,7 +272,7 @@ test.describe('market prices found online', () => {
   });
 
   test('answers become rates, and bad ones are dropped', () => {
-    const changes = readFoundPrices([
+    const { changes, found } = readFoundPrices([
       { number: 1, price: 385, size: '5 kg', site: 'jiomart.com' },
       { number: 2, price: 87, size: '500 gm', site: 'x' },
       { number: 2, price: 0, size: '1 kg', site: 'x' },
@@ -285,6 +285,9 @@ test.describe('market prices found online', () => {
       { key: 'market:kg:toor-dal', value: 174, before: 157, after: 174, unit: 'kg', doubtful: false },
       { key: 'market:pack:lemon', value: 30, doubtful: true },
     ]);
+    expect(found).toBe(3);
+    const byWeight = readFoundPrices([{ number: 3, price: 8, size: '100 gm' }], itemsToCheck(catalog, NO_PRICES), NO_PRICES);
+    expect(byWeight.changes).toMatchObject([{ value: 8, doubtful: true }]);
   });
 
   test('replace the price book but not typed or billed prices', () => {
