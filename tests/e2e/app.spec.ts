@@ -91,6 +91,19 @@ test.describe("choosing items", () => {
     await expect(page.getByTestId("item-total")).toContainText("₹300");
   });
 
+  test("a quantity nobody buys is corrected, with a sensible price", async ({ page }) => {
+    await openApp(page, {
+      "grocery-item-prices": { "77": 0.3 },
+      "grocery-monthly-lists": {
+        [thisMonth()]: {
+          items: [{ id: 1, catalogItemId: 77, marathiName: "डेटॉल", name: "Dettol", category: "Personal Care", quantity: "250 लिटर", price: 0.3, checked: false, addedAt: "2026-12-01T00:00:00.000Z" }],
+        },
+      },
+    });
+    await expect(entries(page)).toContainText("250 ml");
+    await expect(page.getByTestId("month-total")).toHaveText("₹140");
+  });
+
   test("an unknown name can be added as a new item", async ({ page }) => {
     await openApp(page);
     await openCatalog(page);

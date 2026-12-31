@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AiError, generateJson, serverKey } from "@/lib/server/gemini";
+import { AiError, generateJson, hasServerAi } from "@/lib/server/ai";
 import { CATEGORIES } from "@/lib/categories";
 
 export const maxDuration = 60;
@@ -43,7 +43,7 @@ function cleanItems(value: unknown) {
 }
 
 export async function GET() {
-  return NextResponse.json({ hasServerKey: Boolean(serverKey()) });
+  return NextResponse.json({ hasServerKey: hasServerAi() });
 }
 
 export async function POST(request: NextRequest) {
@@ -96,6 +96,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof AiError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("AI request failed:", error);
-    return NextResponse.json({ error: "Could not reach Gemini. Try again." }, { status: 502 });
+    return NextResponse.json({ error: "Could not reach the AI. Try again." }, { status: 502 });
   }
 }

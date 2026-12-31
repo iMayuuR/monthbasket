@@ -13,8 +13,8 @@ const list = {
     [thisMonth()]: { items: [item(1, "तूरडाळ", "Toor Dal", "2 kg"), item(2, "साखर", "Sugar", "1 kg"), item(3, "मैदा", "Maida", "500 gm")] },
   },
 };
-// Price book: 2 x 157 + 61 + 22.5
-const ESTIMATE = "₹398";
+// Price book: 2 x 157 + 61 + 30
+const ESTIMATE = "₹405";
 
 const SCAN = {
   isBill: true,
@@ -132,10 +132,10 @@ test("a bill can be typed in, and closing it by mistake asks first", async ({ pa
 test("the budget counts money paid plus what is left to buy", async ({ page }) => {
   await openApp(page, list);
   await page.getByLabel("Budget for the month").fill("500");
-  await expect(page.getByTestId("budget-left")).toHaveText("₹103 left");
+  await expect(page.getByTestId("budget-left")).toHaveText("₹95 left");
   await switchRole(page, "Shopper");
   await scanAndSave(page);
-  await expect(page.getByTestId("budget-left")).toHaveText("₹33 left in the budget"); // 500 - 445 - 22.5
+  await expect(page.getByTestId("budget-left")).toHaveText("₹25 left in the budget"); // 500 - 445 - 30
 });
 
 test("without an AI key the scan says so and typing still works", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AiError, generateJson } from "@/lib/server/gemini";
+import { AiError, generateJson } from "@/lib/server/ai";
 
 // Reading a long bill takes well over the default limit.
 export const maxDuration = 60;
@@ -73,6 +73,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof AiError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Bill scan failed:", error);
-    return NextResponse.json({ error: "Could not reach Gemini. Try again in a minute." }, { status: 502 });
+    return NextResponse.json({ error: "Could not reach the AI. Try again in a minute." }, { status: 502 });
   }
 }

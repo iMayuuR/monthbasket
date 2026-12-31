@@ -116,6 +116,20 @@ export function readQuantity(text?: string): Quantity | undefined {
     : { unit: "piece", amount: packs, packs };
 }
 
+const SMALLER: Partial<Record<PriceUnit, string>> = { kg: "gm", litre: "ml" };
+
+/**
+ * Corrects a slip like "250 लिटर" to "250 ml". Nobody buys 100 litres or kilos
+ * of anything here, and it would put a lakh of rupees on the list.
+ */
+export function tidyQuantity(text: string): string {
+  return text.replace(/([\d०-९][\d०-९.]*)\s*([\p{L}\p{M}]+)/gu, (whole, digits, word) => {
+    const unit = UNITS[word.toLowerCase()];
+    const small = unit?.factor === 1 && SMALLER[unit.unit];
+    return small && Number(toAsciiDigits(digits)) >= 100 ? `${toAsciiDigits(digits)} ${small}` : whole;
+  });
+}
+
 /** Pulls a pack size out of a printed product name: "TOOR DAL 1KG" gives "1kg". */
 export function packSizeFromName(name: string): string | undefined {
   const match = toAsciiDigits(name).match(/(\d+(?:\.\d+)?)\s*(kgs?|gms?|g|ltrs?|litres?|l|ml)(?![a-z])/i);
