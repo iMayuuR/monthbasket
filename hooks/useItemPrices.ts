@@ -2,7 +2,7 @@
 
 import { useStoredState } from "./useStoredState";
 
-/** typedKey() of an item -> last rate used. */
+/** typedKey() of an item -> last rate used, and marketKey() -> price found online. */
 export type ItemPriceMap = Record<string, number>;
 
 export function useItemPrices() {

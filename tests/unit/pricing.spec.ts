@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readQuantity, packSizeFromName, tidyQuantity } from '@/lib/pricing/quantity';
 import { findInBook, priceKey } from '@/lib/pricing/price-book';
 import { Bill, estimateItem, learnPrices, monthCosts } from '@/lib/pricing/bills';
+import { itemsToCheck, readFoundPrices } from '@/services/price-check';
 import { lineTotal } from '@/lib/pricing/line-total';
 import { readScanResult } from '@/services/bill-scan';
 import { BASE_GROCERY_ITEMS } from '@/lib/base-items';
@@ -255,5 +256,43 @@ test.describe('rice by the गोण', () => {
         lines: [{ id: 'l', name: 'Rice', quantity: '5 kg', amount: 300, itemKey }] },
     ]);
     expect(estimateItem(rice, { learned, typed: {} }).total).toBe(3800);
+  });
+});
+
+test.describe('market prices found online', () => {
+  const rice = { id: 1, marathiName: 'तांदूळ', englishName: 'Rice', category: 'Grains', typicalQuantity: '1 गोण' };
+  const toor = { id: 2, marathiName: 'तूरडाळ', englishName: 'Toor Dal', category: 'Pulses', typicalQuantity: '1 kg' };
+  const lemon = { id: 3, marathiName: 'लिंबू', englishName: 'Lemon', category: 'Vegetables', typicalQuantity: '6 pieces' };
+  const own = { id: 4, marathiName: 'गूढ', englishName: 'Mystery', category: 'Snacks', typicalQuantity: '200 gm' };
+  const catalog = [rice, toor, lemon, own];
+
+  test('typed and billed items are left alone, others are checked once', () => {
+    const context = { learned: learnPrices([bill('a', '2026-06-01', [{ itemKey: 'lemon', quantity: '6', amount: 30 }])]), typed: { 2: 170 } };
+    expect(itemsToCheck([...catalog, { ...rice, id: 9 }], context).map(({ item, basis }) => [item.id, basis])).toEqual([[1, 'kg'], [4, 'kg']]);
+  });
+
+  test('answers become rates, and bad ones are dropped', () => {
+    const changes = readFoundPrices([
+      { number: 1, price: 385, size: '5 kg', site: 'jiomart.com' },
+      { number: 2, price: 87, size: '500 gm', site: 'x' },
+      { number: 2, price: 0, size: '1 kg', site: 'x' },
+      { number: 3, price: 30, size: '1 piece', site: 'x' },
+      { number: 4, price: 50, size: '1 piece', site: 'x' },
+      { number: 99, price: 50, size: '1 kg', site: 'x' },
+    ], itemsToCheck(catalog, NO_PRICES), NO_PRICES);
+    expect(changes).toMatchObject([
+      { key: 'market:kg:rice', value: 77, before: 1900, after: 2090, unit: 'गोण', doubtful: false },
+      { key: 'market:kg:toor-dal', value: 174, before: 157, after: 174, unit: 'kg', doubtful: false },
+      { key: 'market:pack:lemon', value: 30, doubtful: true },
+    ]);
+  });
+
+  test('replace the price book but not typed or billed prices', () => {
+    const typed = { 'market:kg:toor-dal': 174 };
+    const entry = { name: 'Toor Dal', quantity: '2 kg', catalogItemId: 2 };
+    expect(estimateItem(entry, { learned: {}, typed })).toMatchObject({ total: 348, source: 'market' });
+    expect(estimateItem(entry, { learned: {}, typed: { ...typed, 2: 100 } })).toMatchObject({ total: 200, source: 'manual' });
+    const learned = learnPrices([bill('a', '2026-06-01', [{ itemKey: 'toor-dal', quantity: '1 kg', amount: 160 }])]);
+    expect(estimateItem(entry, { learned, typed })).toMatchObject({ total: 320, source: 'bill' });
   });
 });
