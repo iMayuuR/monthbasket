@@ -74,7 +74,7 @@ export function readFoundPrices(
       unit: after.unit,
       site: String(answer.site ?? "").trim().slice(0, 40),
       // "100 gm" of something sold by the piece is not the price of one piece.
-      doubtful: !(ratio > 0.6 && ratio < 1.6) || (basis === "pack" && readQuantity(size)?.unit !== "piece"),
+      doubtful: !(ratio > 0.75 && ratio < 1.3) || (basis === "pack" && readQuantity(size)?.unit !== "piece"),
     });
   }
   return { changes: [...changes.values()], found: found.size };
