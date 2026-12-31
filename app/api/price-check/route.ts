@@ -24,13 +24,17 @@ const prompt = (today: string, items: string[]) => `Today is ${today}. Search th
 
 Rules:
 - Use current prices from Indian shops (JioMart, BigBasket, DMart, Blinkit, Amazon.in), government retail price data, or today's Mumbai vegetable and fruit rates. Ignore old pages.
-- Give the selling price after discount, not the MRP and not a wholesale (mandi) price.
+- Give the selling price after discount, not the MRP and not a wholesale (mandi) price. Do not use IndiaMART, TradeIndia, Hyperpure or other sites that sell in bulk.
 - Choose an ordinary, mid-priced product of the kind and quality the current price suggests, not the cheapest or a premium one.
 - For an item priced per kg or litre, "size" is the weight or volume of the pack. For an item priced per piece, give the price of one ordinary piece or pack and write "1 piece".
+- Search for every item in the list, one by one.
 - Leave an item out when the search shows no price for it. Never answer from memory and never repeat the current price as a guess.
 
 Items:
 ${items.join("\n")}`;
+
+/** Bulk sellers turn up in searches even when told not to, and their prices are too low. */
+const WHOLESALE = /indiamart|tradeindia|hyperpure|udaan|napanta|agmarknet|commodity/i;
 
 const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 
@@ -53,7 +57,8 @@ export async function POST(request: NextRequest) {
         })
       ),
     });
-    return NextResponse.json({ found });
+    const retail = Array.isArray(found) ? found.filter((answer) => !WHOLESALE.test(String(answer?.site))) : [];
+    return NextResponse.json({ found: retail });
   } catch (error) {
     if (error instanceof AiError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Price check failed:", error);

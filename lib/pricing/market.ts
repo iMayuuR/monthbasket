@@ -42,5 +42,5 @@ export function marketPrice(item: NamedItem, saved: Record<string, number>): Uni
   };
 }
 
-/** Items per AI request. More would not finish within the server's time limit. */
-export const PRICE_BATCH = 20;
+/** Items per AI request. Asked about 20, AI searched for a few and skipped the rest. */
+export const PRICE_BATCH = 5;

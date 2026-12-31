@@ -2,7 +2,7 @@ import { GroceryItem } from "@/types";
 import { PriceContext, estimateItem, observePrice, typedKey } from "@/lib/pricing/bills";
 import { MarketBasis, PRICE_BATCH, marketBasis, marketKey, marketPrice } from "@/lib/pricing/market";
 import { priceKey } from "@/lib/pricing/price-book";
-import { PriceUnit } from "@/lib/pricing/quantity";
+import { PriceUnit, readQuantity } from "@/lib/pricing/quantity";
 import { getUserKey } from "./ai";
 
 export interface PriceChange {
@@ -15,7 +15,7 @@ export interface PriceChange {
   after: number;
   unit: PriceUnit;
   site: string;
-  /** So far from the old price that it may be a different product. */
+  /** May be a different product or size, because the price is far off or for another unit. */
   doubtful: boolean;
 }
 
@@ -43,8 +43,13 @@ export function itemsToCheck(catalog: GroceryItem[], context: PriceContext): Che
 
 const tidy = (rate: number) => Number(rate.toFixed(rate < 20 ? 1 : 0));
 
-/** Turns AI's answer into price changes, leaving out anything unusable or unchanged. */
-export function readFoundPrices(raw: unknown, batch: CheckItem[], context: PriceContext): PriceChange[] {
+/** Turns AI's answer into price changes, and counts the items it had a usable price for. */
+export function readFoundPrices(
+  raw: unknown,
+  batch: CheckItem[],
+  context: PriceContext
+): { changes: PriceChange[]; found: number } {
+  const found = new Set<string>();
   const changes = new Map<string, PriceChange>();
   for (const answer of Array.isArray(raw) ? raw : []) {
     const check = batch[Number(answer?.number) - 1];
@@ -55,6 +60,7 @@ export function readFoundPrices(raw: unknown, batch: CheckItem[], context: Price
 
     const { item, basis } = check;
     const key = marketKey(item, basis);
+    found.add(key);
     const value = tidy(rate);
     const usual = { ...item, name: item.englishName, catalogItemId: item.id, quantity: item.typicalQuantity };
     const before = estimateItem(usual, context);
@@ -67,19 +73,22 @@ export function readFoundPrices(raw: unknown, batch: CheckItem[], context: Price
       after: after.rate,
       unit: after.unit,
       site: String(answer.site ?? "").trim().slice(0, 40),
-      doubtful: !(ratio > 0.6 && ratio < 1.6),
+      // "100 gm" of something sold by the piece is not the price of one piece.
+      doubtful: !(ratio > 0.6 && ratio < 1.6) || (basis === "pack" && readQuantity(size)?.unit !== "piece"),
     });
   }
-  return [...changes.values()];
+  return { changes: [...changes.values()], found: found.size };
 }
 
 export interface PriceCheck {
   changes: PriceChange[];
-  /** Items that could not be checked because a request failed. */
-  unchecked: number;
+  /** Items without a price online, or whose request failed. */
+  missing: number;
 }
 
-const AT_ONCE = 3;
+const AT_ONCE = 6;
+/** After this many failures the rest would most likely fail too, and searches can cost money. */
+const MAX_FAILURES = 3;
 
 /** Looks up every item in small batches. Nothing is saved until the person accepts. */
 export async function checkPrices(
@@ -94,12 +103,12 @@ export async function checkPrices(
   const results: PriceChange[][] = batches.map(() => []);
   let next = 0;
   let done = 0;
-  let checked = 0;
+  let found = 0;
+  let failures = 0;
   let failure: unknown;
 
   const worker = async () => {
-    // After one failure the rest would most likely fail too, and searches can cost money.
-    while (next < batches.length && !failure && !signal.aborted) {
+    while (next < batches.length && failures < MAX_FAILURES && !signal.aborted) {
       const index = next++;
       const batch = batches[index];
       try {
@@ -115,9 +124,11 @@ export async function checkPrices(
         });
         const data = await response.json().catch(() => null);
         if (!response.ok) throw new Error(data?.error ?? "Could not look up prices. Try again in a minute.");
-        results[index] = readFoundPrices(data?.found, batch, context);
-        checked += batch.length;
+        const answer = readFoundPrices(data?.found, batch, context);
+        results[index] = answer.changes;
+        found += answer.found;
       } catch (error) {
+        failures++;
         failure ??= error;
       }
       done += batch.length;
@@ -126,6 +137,6 @@ export async function checkPrices(
   };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
 
-  if (failure && checked === 0) throw failure;
-  return { changes: results.flat(), unchecked: items.length - checked };
+  if (failure && found === 0) throw failure;
+  return { changes: results.flat(), missing: items.length - found };
 }
