@@ -37,12 +37,13 @@ The tests use a stand-in for Supabase and never touch real data. Set `CHROMIUM_P
 | `components/ShopperView.tsx` | The Shopper's screen: to buy, cart and bills |
 | `components/RoleScreen.tsx` | Choosing List Maker or Shopper after login |
 | `hooks/useRole.ts` | The role remembered on this device |
-| `app/api/ai` | Gemini requests, so the key stays on the server |
+| `app/api/ai` | AI requests, so the keys stay on the server |
+| `lib/server/ai.ts` | Asks Gemini, then FastRouter if Gemini fails |
 | `components/GroceryCatalog.tsx` | Choosing items |
 | `hooks/useCloudSync.ts` | Merges this device with the cloud |
 | `lib/sync-merge.ts` | The merge rules |
 | `lib/base-items.ts` | Built-in items |
-| `app/api/bill-scan` | Reads a bill photo or PDF with Gemini |
+| `app/api/bill-scan` | Reads a bill photo or PDF with AI |
 | `components/billing` | Adding bills, past bills and monthly spending |
 | `lib/pricing/price-book.ts` | Starting prices; update these when they get old |
 | `lib/pricing/bills.ts` | Estimates, prices learned from bills, month totals |

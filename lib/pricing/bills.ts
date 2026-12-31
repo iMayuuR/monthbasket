@@ -128,6 +128,10 @@ export const typedKey = (catalogItemId: number, quantity?: string): string =>
 
 type EstimableItem = NamedItem & { price?: number; quantity?: string; catalogItemId?: number };
 
+/** Nothing costs a few paise per kg or litre. Such a rate was typed to make up for a wrong quantity. */
+export const believable = (rate: number, unit: PriceUnit): boolean =>
+  rate === 0 || rate >= 1 || (unit !== "kg" && unit !== "litre");
+
 /** A typed price, then real bills, then the price book, then a guess from the category. */
 export function estimateItem(item: EstimableItem, context: PriceContext): Estimate {
   const quantity = quantityOf(item.quantity);
@@ -139,7 +143,7 @@ export function estimateItem(item: EstimableItem, context: PriceContext): Estima
   });
 
   const typed = item.price ?? context.typed[typedKey(item.catalogItemId ?? -1, item.quantity)];
-  if (typed != null) return result(typed, "manual");
+  if (typed != null && believable(typed, quantity.unit)) return result(typed, "manual");
 
   const book = findInBook(item);
   const learned = context.learned[priceKey(item)];

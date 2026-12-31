@@ -132,7 +132,7 @@ export default function AddBillSheet({
               <PencilLine className="h-5 w-5" /> Type it in
             </Button>
             <p className="pt-1 text-muted">
-              For a long bill, photograph it in parts and upload them together. Google Gemini reads the photo. The copy
+              For a long bill, photograph it in parts and upload them together. Google Gemini reads the photo, or FastRouter when Gemini is not available. The copy
               you can open later stays on this device.
             </p>
           </div>

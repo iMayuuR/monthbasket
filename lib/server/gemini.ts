@@ -1,34 +1,17 @@
 import "server-only";
+import { AiError, AiRequest } from "./ai-error";
 
 // gemini-2.5-flash stays as a second choice in case a key has no access to the first, or the first is busy.
 const MODELS = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-2.5-flash"].filter(
   (model): model is string => Boolean(model)
 );
 
-export class AiError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
-  }
-}
-
 // NEXT_PUBLIC_GEMINI_API_KEY is the older name. It should be replaced, because Next.js
 // copies NEXT_PUBLIC_ values into the browser bundle wherever client code uses them.
-export const serverKey = () => process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
+export const geminiKey = () => process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
 
-interface GenerateOptions {
-  prompt: string;
-  schema: object;
-  /** A key the user saved on their device, used when the server has none. */
-  userKey?: string | null;
-  /** Photos or PDFs to read along with the prompt. */
-  files?: { mimeType: string; base64: string }[];
-}
-
-/** Asks Gemini for JSON that follows `schema`. */
-export async function generateJson<T>({ prompt, schema, userKey, files = [] }: GenerateOptions): Promise<T> {
-  const key = serverKey() || userKey;
-  if (!key) throw new AiError("Add a Gemini API key in Settings to use AI.", 401);
-
+/** Asks Gemini for JSON that follows `schema`, giving up at `deadline`. */
+export async function askGemini<T>({ prompt, schema, files = [] }: AiRequest, key: string, deadline: number): Promise<T> {
   const parts = [
     { text: prompt },
     ...files.map((file) => ({ inline_data: { mime_type: file.mimeType, data: file.base64 } })),
@@ -45,7 +28,7 @@ export async function generateJson<T>({ prompt, schema, userKey, files = [] }: G
           contents: [{ role: "user", parts }],
           generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0.2 },
         }),
-        signal: AbortSignal.timeout(50_000),
+        signal: AbortSignal.timeout(Math.max(1000, deadline - Date.now())),
         cache: "no-store",
       }
     );

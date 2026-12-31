@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readQuantity, packSizeFromName } from '@/lib/pricing/quantity';
+import { readQuantity, packSizeFromName, tidyQuantity } from '@/lib/pricing/quantity';
 import { findInBook, priceKey } from '@/lib/pricing/price-book';
 import { Bill, estimateItem, learnPrices, monthCosts } from '@/lib/pricing/bills';
 import { lineTotal } from '@/lib/pricing/line-total';
@@ -57,6 +57,13 @@ test.describe('quantities', () => {
     expect(packSizeFromName('VIM BAR')).toBeUndefined();
   });
 
+  test('a slip between ml and litre is corrected, real amounts are not', () => {
+    expect(['250 लिटर', '५०० kg', '2 x 200 litre', '250लिटर'].map(tidyQuantity)).toEqual(['250 ml', '500 gm', '2 x 200 ml', '250 ml']);
+    for (const text of ['5 लिटर', '50 kg', '500 gm', '250 ml', '1.250 kg', '100 pieces', 'अर्धा', '1 गोण']) {
+      expect(tidyQuantity(text)).toBe(text);
+    }
+  });
+
   test('line totals scale by weight, not by the bare number', () => {
     expect(lineTotal({ price: 60, quantity: '500 gm' })).toBe(30);
     expect(lineTotal({ price: 60, quantity: '2 kg' })).toBe(120);
@@ -90,6 +97,19 @@ test.describe('estimates', () => {
 
   test('every built-in catalog item is in the price book', () => {
     expect(BASE_GROCERY_ITEMS.filter((entry) => !findInBook(entry)).map((entry) => entry.marathiName)).toEqual([]);
+  });
+
+  test('no built-in item costs a silly amount for its usual quantity', () => {
+    const odd = BASE_GROCERY_ITEMS.map((entry) => {
+      const { total, source } = estimateItem({ ...entry, name: entry.englishName, quantity: entry.typicalQuantity }, NO_PRICES);
+      return { name: entry.englishName, total, source };
+    }).filter(({ total, source }) => source !== 'market' || total < 5 || total > 2000);
+    expect(odd).toEqual([]);
+  });
+
+  test('a rate of a few paise per litre is ignored', () => {
+    const dettol = { name: 'Dettol', marathiName: 'डेटॉल', quantity: '250 ml', category: 'Personal Care', price: 0.3 };
+    expect(estimateItem(dettol, NO_PRICES)).toMatchObject({ source: 'market', total: 140 });
   });
 
   test('similar names stay separate', () => {
@@ -164,10 +184,10 @@ test.describe('month summary', () => {
   test('splits estimate, paid, remaining and extras', () => {
     const summary = monthCosts('2026-06', items, [june], { learned: learnPrices([june]), typed: {} });
     // Sugar keeps its pre-shopping estimate even though the bill taught a new price.
-    expect(summary.estimated).toBeCloseTo(122 + 22.5 + 28);
+    expect(summary.estimated).toBeCloseTo(122 + 30 + 28);
     expect(summary.paid).toBe(115);
     expect(summary.boughtWithoutBill).toBeCloseTo(28);
-    expect(summary.toBuy).toBeCloseTo(22.5);
+    expect(summary.toBuy).toBeCloseTo(30);
     expect(summary.matched).toEqual({ estimated: 122, paid: 100, count: 1 });
     expect(summary.extras).toEqual({ paid: 20, count: 1 });
   });

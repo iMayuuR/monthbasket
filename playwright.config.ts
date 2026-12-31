@@ -28,6 +28,7 @@ export default defineConfig({
       NEXT_PUBLIC_APP_PASSWORD: "test-password",
       GEMINI_API_KEY: "",
       NEXT_PUBLIC_GEMINI_API_KEY: "",
+      FASTROUTER_API_KEY: "",
     },
   },
 });

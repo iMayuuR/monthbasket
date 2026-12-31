@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { MonthData, MonthlyItem, MonthlyLists } from "@/types";
+import { tidyEntry } from "@/lib/quantities";
 import { useStoredState } from "./useStoredState";
 
 const KEY = "grocery-monthly-lists";
@@ -16,6 +17,17 @@ function readLists(): MonthlyLists {
 
 export function useMonthlyLists() {
   const [lists, setLists, loaded] = useStoredState<MonthlyLists>(KEY, {}, readLists);
+
+  // Wherever an entry came from, this device or the cloud, an impossible quantity is corrected here.
+  useEffect(() => {
+    const wrong = Object.values(lists).some((data) => data.items.some((item) => tidyEntry(item) !== item));
+    if (!wrong) return;
+    setLists((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([month, data]) => [month, { ...data, items: data.items.map(tidyEntry) }])
+      )
+    );
+  }, [lists, setLists]);
 
   const updateMonth = useCallback(
     (month: string, change: (data: MonthData) => MonthData) =>
