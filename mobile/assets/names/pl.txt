@@ -1,0 +1,194 @@
+1	Ryż
+9	Pszenica
+7	Sorgo
+6	Proso perłowe
+12	Płatki ryżowe
+11	Cienkie płatki ryżowe
+15	Kasza manna
+13	Mąka biała
+19	Mąka z ciecierzycy
+10	Płatki owsiane
+900001	Musli
+2	Toor dal
+3	Moong dal
+4	Mung łamana ze skórką
+900002	Chana dal
+900003	Fasola mung
+900004	Fasola moth
+900005	Fasola val
+900006	Ciemna ciecierzyca
+900007	Ciecierzyca
+900008	Cukier
+17	Sól
+20	Mielone chilli
+30	Kurkuma
+18	Asafetyda
+900009	Kmin rzymski
+900010	Gorczyca
+900011	Kardamon
+900012	Całe przyprawy
+900013	Anyż gwiazdkowy
+900014	Przyprawa do pikli
+31	Olej
+900015	Olej kokosowy
+900016	Tłuszcz roślinny Dalda
+21	Ghee
+28	Mleko
+24	Mleko w proszku
+8	Makhana (nasiona lotosu)
+16	Orzeszki ziemne
+32	Herbatniki
+5	Ciastka francuskie khari
+22	Suszony kokos
+900017	Pikle z mango
+14	Herbata
+23	Kawa
+27	Glukoza
+29	Mango Alphonso
+26	Mydło Medimix
+900018	Pasta do zębów Colgate
+900019	Mydło do rąk
+900020	Farba do włosów Indica Easy (czarna)
+25	Vim w kostce
+900021	Proszek Wheel
+900022	Płyn do płukania Comfort
+900023	Mydło do prania
+900024	Harpic
+900025	Spray na owady HIT
+900026	Miotła
+900027	Mąka pełnoziarnista
+900028	Mąka ryżowa
+900029	Proso ragi
+900030	Perełki tapioki
+900031	Cienki makaron
+900032	Kasza bulgur
+900033	Czerwona soczewica
+900034	Urad dal
+900035	Fasola czarne oczko
+900036	Czerwona fasola
+900037	Suchy groch
+900038	Cukier jaggery
+900039	Mielona kolendra
+900040	Garam masala
+900041	Czarny pieprz
+900042	Goździki
+900043	Cynamon
+900044	Koper włoski
+900045	Ajwain
+900046	Sezam
+900047	Soda oczyszczona
+900048	Olej arachidowy
+900049	Jogurt
+900050	Masło
+900051	Paneer
+900052	Ser
+900053	Ryż dmuchany
+900054	Nerkowce
+900055	Migdały
+900056	Rodzynki
+900057	Słone przekąski
+900058	Makaron instant
+900059	Papadum
+900060	Ketchup
+900061	Chleb
+900062	Cebula
+900063	Ziemniaki
+900064	Pomidory
+900065	Czosnek
+900066	Imbir
+900067	Szampon
+900068	Szczoteczka do zębów
+900069	Płyn do naczyń
+900070	Płyn do podłóg
+900071	Kadzidełka
+900072	Środek na komary
+900073	Zapałki
+900074	Kamfora
+900075	Knoty bawełniane
+900076	Kasza do idli
+900077	Skrobia kukurydziana
+900078	Płatki kukurydziane
+900079	Proso bhagar
+900080	Mąka z amarantusa
+900081	Cała soczewica
+900082	Suchy zielony groszek
+900083	Kulith
+900084	Kostka sojowa
+900085	Prażona łamana ciecierzyca
+900086	Sól kamienna
+900087	Tamaryndowiec
+900088	Kozieradka
+900089	Suszone chilli
+900090	Ziarna kolendry
+900091	Mak
+900092	Liść laurowy
+900093	Suszone liście kozieradki
+900094	Mielony kmin
+900095	Przyprawa pav bhaji
+900096	Przyprawa do sambaru
+900097	Przyprawa chole
+900098	Przyprawa do kurczaka
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Przyprawa do herbaty
+900102	Olej musztardowy
+900103	Olej sezamowy
+900104	Maślanka
+900105	Śmietanka
+900106	Shrikhand
+900107	Jajka
+900108	Pistacje
+900109	Orzechy włoskie
+900110	Daktyle
+900111	Prażona ciecierzyca
+900112	Sucharki
+900113	Chipsy
+900114	Makaron
+900115	Dżem
+900116	Miód
+900117	Czekolada
+900118	Bournvita
+900119	Syrop
+900120	Napój gazowany
+900121	Zielone chilli
+900122	Świeża kolendra
+900123	Liście curry
+900124	Szpinak
+900125	Liście kozieradki
+900126	Cytryny
+900127	Kalafior
+900128	Kapusta
+900129	Okra
+900130	Bakłażan
+900131	Papryka
+900132	Marchew
+900133	Ogórki
+900134	Buraki
+900135	Zielony groszek
+900136	Fasolka szparagowa
+900137	Tykwa
+900138	Banany
+900139	Jabłka
+900140	Pomarańcze
+900141	Słodka limonka
+900142	Granat
+900143	Winogrona
+900144	Papaja
+900145	Guawa
+900146	Kokos
+900147	Dettol
+900148	Podpaski
+900149	Olejek do włosów
+900150	Żel do mycia twarzy
+900151	Talk
+900152	Balsam do ciała
+900153	Surf Excel
+900154	Płyn do prania
+900155	Zmywak
+900156	Płyn do szyb Colin
+900157	Worki na śmieci
+900158	Folia aluminiowa
+900159	Chusteczki
+900160	Kadzidło dhoop
+900161	Olej do lampki
+900162	Baterie

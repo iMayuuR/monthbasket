@@ -7,7 +7,6 @@
   "remove": "Remove",
   "undo": "Undo",
   "tryAgain": "Try again",
-  "next": "Next",
   "search": "Search",
   "share": "Share",
   "copy": "Copy",
@@ -67,14 +66,6 @@
   "makerText": "Writes the list",
   "shopper": "Shopper",
   "shopperText": "Buys in the store",
-  "switchRole": "Switch to {role}",
-  "@switchRole": {
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "estimated": "Estimated",
   "paid": "Paid",
   "budget": "Budget",
@@ -131,7 +122,6 @@
       }
     }
   },
-  "shareList": "Share the list",
   "months": "Months",
   "addItems": "Add items",
   "searchHint": "Search, or type “2 kg sugar”",
@@ -282,7 +272,6 @@
   "freeKey": "Get a free key from Google",
   "freeKeySteps": "Google AI Studio opens. Tap “Create API key”, copy the key, and paste it here.",
   "keySafe": "The key is kept locked on the server. Nobody can see it again, not even you.",
-  "checking": "Checking…",
   "removeKey": "Remove the key",
   "freeAiLeft": "Free AI uses left this month: {count}",
   "@freeAiLeft": {
@@ -334,6 +323,7 @@
   "deleteAccount": "Delete my account",
   "deleteAccountText": "Your account is deleted for good. The family keeps its list.",
   "privacy": "Privacy",
+  "adChoices": "Ad choices",
   "licences": "Licences",
   "offline": "No internet. Your changes are safe on this phone.",
   "notSaved": "Not saved online yet. Trying again.",

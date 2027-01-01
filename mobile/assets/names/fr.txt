@@ -1,0 +1,194 @@
+1	Riz
+9	Blé
+7	Sorgho
+6	Millet perlé
+12	Flocons de riz
+11	Flocons de riz fins
+15	Semoule
+13	Farine blanche
+19	Farine de pois chiche
+10	Avoine
+900001	Muesli
+2	Lentilles toor
+3	Lentilles mungo décortiquées
+4	Mungo cassés avec peau
+900002	Pois chiches cassés
+900003	Haricots mungo
+900004	Haricots moth
+900005	Haricots val
+900006	Pois chiches bruns
+900007	Pois chiches
+900008	Sucre
+17	Sel
+20	Piment en poudre
+30	Curcuma
+18	Asafoetida
+900009	Cumin
+900010	Graines de moutarde
+900011	Cardamome
+900012	Épices entières
+900013	Anis étoilé
+900014	Épices pour pickles
+31	Huile
+900015	Huile de coco
+900016	Graisse végétale Dalda
+21	Ghee
+28	Lait
+24	Lait en poudre
+8	Makhana (graines de lotus)
+16	Cacahuètes
+32	Biscuits
+5	Feuilletés khari
+22	Noix de coco sèche
+900017	Pickles de mangue
+14	Thé
+23	Café
+27	Glucose
+29	Mangue Alphonso
+26	Savon Medimix
+900018	Dentifrice Colgate
+900019	Savon pour les mains
+900020	Coloration Indica Easy (noir)
+25	Pain Vim
+900021	Lessive Wheel
+900022	Adoucissant Comfort
+900023	Savon à lessive
+900024	Nettoyant WC Harpic
+900025	Insecticide HIT
+900026	Balai
+900027	Farine complète
+900028	Farine de riz
+900029	Millet ragi
+900030	Perles de tapioca
+900031	Vermicelles
+900032	Blé concassé
+900033	Lentilles corail
+900034	Lentilles urad
+900035	Haricots cornilles
+900036	Haricots rouges
+900037	Pois secs
+900038	Sucre de canne jaggery
+900039	Coriandre en poudre
+900040	Garam masala
+900041	Poivre noir
+900042	Clous de girofle
+900043	Cannelle
+900044	Fenouil
+900045	Ajwain
+900046	Sésame
+900047	Bicarbonate
+900048	Huile d'arachide
+900049	Yaourt
+900050	Beurre
+900051	Paneer
+900052	Fromage
+900053	Riz soufflé
+900054	Noix de cajou
+900055	Amandes
+900056	Raisins secs
+900057	Mélange salé
+900058	Nouilles
+900059	Papadum
+900060	Ketchup
+900061	Pain
+900062	Oignons
+900063	Pommes de terre
+900064	Tomates
+900065	Ail
+900066	Gingembre
+900067	Shampoing
+900068	Brosse à dents
+900069	Liquide vaisselle
+900070	Nettoyant sol
+900071	Encens
+900072	Anti-moustiques
+900073	Allumettes
+900074	Camphre
+900075	Mèches de coton
+900076	Semoule à idli
+900077	Fécule de maïs
+900078	Corn flakes
+900079	Millet bhagar
+900080	Farine d'amarante
+900081	Lentilles entières
+900082	Pois verts secs
+900083	Kulith
+900084	Protéines de soja
+900085	Pois chiches grillés cassés
+900086	Sel gemme
+900087	Tamarin
+900088	Fenugrec
+900089	Piment séché
+900090	Graines de coriandre
+900091	Graines de pavot
+900092	Laurier
+900093	Feuilles de fenugrec séchées
+900094	Cumin en poudre
+900095	Épices pav bhaji
+900096	Épices sambar
+900097	Épices chole
+900098	Épices poulet
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Épices à thé
+900102	Huile de moutarde
+900103	Huile de sésame
+900104	Babeurre
+900105	Crème fraîche
+900106	Shrikhand
+900107	Œufs
+900108	Pistaches
+900109	Noix
+900110	Dattes
+900111	Pois chiches grillés
+900112	Biscottes
+900113	Chips
+900114	Pâtes
+900115	Confiture
+900116	Miel
+900117	Chocolat
+900118	Bournvita
+900119	Sirop
+900120	Soda
+900121	Piment vert
+900122	Coriandre fraîche
+900123	Feuilles de curry
+900124	Épinards
+900125	Feuilles de fenugrec
+900126	Citron
+900127	Chou-fleur
+900128	Chou
+900129	Gombo
+900130	Aubergine
+900131	Poivron
+900132	Carottes
+900133	Concombre
+900134	Betterave
+900135	Petits pois
+900136	Haricots verts
+900137	Calebasse
+900138	Bananes
+900139	Pommes
+900140	Oranges
+900141	Citron doux
+900142	Grenade
+900143	Raisin
+900144	Papaye
+900145	Goyave
+900146	Noix de coco
+900147	Dettol
+900148	Serviettes hygiéniques
+900149	Huile capillaire
+900150	Nettoyant visage
+900151	Talc
+900152	Lait corporel
+900153	Surf Excel
+900154	Lessive liquide
+900155	Éponge à récurer
+900156	Nettoyant vitres Colin
+900157	Sacs-poubelle
+900158	Papier aluminium
+900159	Mouchoirs
+900160	Encens dhoop
+900161	Huile pour lampe
+900162	Piles

@@ -17,7 +17,7 @@ class ItemNames {
 }
 
 /// The languages with a file in assets/names.
-const namedLanguages = {'hi'};
+const namedLanguages = {'ar', 'as', 'bn', 'de', 'es', 'fa', 'fil', 'fr', 'gu', 'hi', 'id', 'it', 'ja', 'kn', 'ko', 'ml', 'ms', 'ne', 'nl', 'or', 'pa', 'pl', 'pt', 'ru', 'sw', 'ta', 'te', 'th', 'tr', 'uk', 'ur', 'vi', 'zh', 'zh_Hant'};
 
 final _loaded = <String, ItemNames>{};
 
@@ -28,7 +28,7 @@ Future<ItemNames> loadNames(String code) async {
   final file = namedLanguages.contains(code) ? code : languageOf(code).near;
   if (file == null || !namedLanguages.contains(file)) return ItemNames(code, const {});
   return _loaded[code] ??= ItemNames(code, {
-    for (final line in (await rootBundle.loadString('assets/names/$file.txt')).split('\n'))
+    for (final line in (await rootBundle.loadString('assets/names/$file.txt', cache: false)).split('\n'))
       if (line.split('\t') case [final id, final name]) int.parse(id): name,
   });
 }

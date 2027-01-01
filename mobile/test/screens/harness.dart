@@ -15,10 +15,22 @@ import 'package:monthbasket/ui/app.dart';
 
 /// Renders real screens with the real letters and pictures, for looking at them without a phone.
 
+/// Scripts that the app leaves to the phone need one of its fonts here. It takes the place of the one for Odia.
+const _phoneFont = String.fromEnvironment('PHONE_FONT');
+
+bool _fonts = false;
+
 Future<void> loadFonts() async {
+  if (_fonts) return;
+  _fonts = true;
   final manifest = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
   for (final family in manifest.cast<Map<String, Object?>>()) {
     final loader = FontLoader(family['family']! as String);
+    if (_phoneFont.isNotEmpty && family['family'] == 'AnekOdia') {
+      loader.addFont(Future.value(ByteData.sublistView(File(_phoneFont).readAsBytesSync())));
+      await loader.load();
+      continue;
+    }
     for (final font in (family['fonts']! as List).cast<Map<String, Object?>>()) {
       loader.addFont(rootBundle.load(font['asset']! as String));
     }
@@ -66,7 +78,7 @@ Json prefs({String role = 'maker', String theme = 'dark', String language = 'en'
 
 const out = String.fromEnvironment('SHOTS', defaultValue: '/tmp/mb/shots');
 
-Future<ProviderContainer> openApp(WidgetTester tester, Json saved, {Size size = const Size(392, 850), double scale = 2, double text = 1}) async {
+Future<ProviderContainer> openApp(WidgetTester tester, Json saved, {Size size = const Size(392, 850), double scale = 2, double text = 1, int rounds = 6}) async {
   now = () => DateTime(2027, 1, 2, 9);
   tester.view
     ..devicePixelRatio = scale
@@ -82,7 +94,7 @@ Future<ProviderContainer> openApp(WidgetTester tester, Json saved, {Size size = 
   addTearDown(() => debugDisableShadows = true);
   await tester.runAsync(loadFonts);
   await tester.pumpWidget(RepaintBoundary(key: const ValueKey('shot'), child: UncontrolledProviderScope(container: container, child: const MonthBasket(links: false))));
-  await settle(tester);
+  await settle(tester, rounds);
   return container;
 }
 

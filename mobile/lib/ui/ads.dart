@@ -52,6 +52,13 @@ Future<bool> _mayAsk() async {
   return ConsentInformation.instance.canRequestAds();
 }
 
+/// Whether people here may change their mind about ads, which Google's form must then offer at any time.
+final adChoicesProvider = FutureProvider<bool>((ref) async =>
+    await ref.watch(adsProvider.future) != null &&
+    await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required);
+
+void showAdChoices() => ConsentForm.showPrivacyOptionsForm((_) {});
+
 /// One quiet ad at the end of a page. It takes no room until there is an ad.
 class AdSlot extends ConsumerStatefulWidget {
   const AdSlot({super.key});

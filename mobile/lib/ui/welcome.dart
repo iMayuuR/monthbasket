@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -62,7 +64,7 @@ class WelcomePage extends ConsumerWidget {
                             const Spacer(),
                             BasketScene(
                               const ['tomato', 'banana', 'milk', 'bread', 'coriander-leaves'],
-                              size: (size.height * 0.33).clamp(170, size.width * 0.78),
+                              size: min(size.width * 0.78, max(170, size.height * 0.33)),
                               tick: brandOrange,
                             ),
                             const Spacer(),

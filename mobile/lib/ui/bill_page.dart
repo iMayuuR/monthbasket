@@ -133,6 +133,34 @@ class _BillPageState extends ConsumerState<_BillPage> {
   Widget build(BuildContext context) {
     final (c, s, w) = (context.c, context.s, context.w);
     final difference = (_sum - _paid).abs() >= 1 && _lines.isNotEmpty;
+    final store = Field(label: s.store, controller: _store, capitals: TextCapitalization.words, formatters: [LengthLimitingTextInputFormatter(40)]);
+    final date = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(s.date, style: Type.label.copyWith(color: c.muted))),
+        Press(
+          onTap: () async {
+            final date = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(now().year - 3), lastDate: now());
+            if (date != null && mounted) setState(() => _date = date);
+          },
+          child: Container(
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            alignment: AlignmentDirectional.centerStart,
+            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(18)),
+            child: Row(
+              children: [
+                Expanded(child: OneLine(w.day(_date), style: Type.name)),
+                Icon(LucideIcons.calendar, size: 18, color: c.muted),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+    // With large letters the shop and the date each get their own line.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 12;
+
     return SubPage(
       title: widget.scanned != null ? s.checkBill : (_store.text.isEmpty || _typed ? s.typeBill : _store.text),
       text: w.month(widget.month),
@@ -151,39 +179,14 @@ class _BillPageState extends ConsumerState<_BillPage> {
       ],
       bottom: BigButton(s.save, onTap: _lines.isEmpty && _paid <= 0 ? null : _save),
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Field(label: s.store, controller: _store, capitals: TextCapitalization.words, formatters: [LengthLimitingTextInputFormatter(40)])),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(s.date, style: Type.label.copyWith(color: c.muted))),
-                  Press(
-                    onTap: () async {
-                      final date = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(now().year - 3), lastDate: now());
-                      if (date != null && mounted) setState(() => _date = date);
-                    },
-                    child: Container(
-                      height: 56,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      alignment: AlignmentDirectional.centerStart,
-                      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(18)),
-                      child: Row(
-                        children: [
-                          Expanded(child: Text(w.day(_date), maxLines: 1, style: Type.name)),
-                          Icon(LucideIcons.calendar, size: 18, color: c.muted),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        if (large) ...[
+          store,
+          Padding(padding: const EdgeInsets.only(bottom: 16), child: date),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Expanded(child: store), const SizedBox(width: 12), Expanded(child: date)],
+          ),
         Field(
           label: s.total,
           controller: _total,

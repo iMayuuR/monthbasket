@@ -12,11 +12,13 @@ import 'config.dart';
 import 'data/app.dart';
 import 'data/backend.dart';
 import 'data/store.dart';
+import 'ui/about.dart';
 import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  addLicences();
   phoneCurrency = _currencyHere();
   final store = Store.open(await getApplicationSupportDirectory());
   final server = serverUrl.isEmpty ? null : Supabase.initialize(url: serverUrl, publishableKey: serverKey, debug: kDebugMode);

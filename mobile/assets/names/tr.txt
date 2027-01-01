@@ -1,0 +1,194 @@
+1	Pirinç
+9	Buğday
+7	Sorgum
+6	İnci darı
+12	Pirinç gevreği
+11	İnce pirinç gevreği
+15	İrmik
+13	Beyaz un
+19	Nohut unu
+10	Yulaf
+900001	Müsli
+2	Toor mercimeği
+3	Maş mercimeği
+4	Kabuklu kırık maş
+900002	Kırık nohut
+900003	Maş fasulyesi
+900004	Moth fasulyesi
+900005	Val fasulyesi
+900006	Kara nohut
+900007	Nohut
+900008	Şeker
+17	Tuz
+20	Toz kırmızı biber
+30	Zerdeçal
+18	Şeytantersi
+900009	Kimyon
+900010	Hardal tohumu
+900011	Kakule
+900012	Tane baharat
+900013	Yıldız anason
+900014	Turşu baharatı
+31	Sıvı yağ
+900015	Hindistan cevizi yağı
+900016	Dalda bitkisel yağ
+21	Ghee
+28	Süt
+24	Süt tozu
+8	Makhana (nilüfer tohumu)
+16	Yer fıstığı
+32	Bisküvi
+5	Khari milföy
+22	Kuru hindistan cevizi
+900017	Mango turşusu
+14	Çay
+23	Kahve
+27	Glikoz
+29	Alphonso mango
+26	Medimix sabun
+900018	Colgate diş macunu
+900019	El sabunu
+900020	Indica Easy saç boyası (siyah)
+25	Vim kalıp
+900021	Wheel deterjan
+900022	Comfort yumuşatıcı
+900023	Çamaşır sabunu
+900024	Harpic
+900025	HIT böcek spreyi
+900026	Süpürge
+900027	Tam buğday unu
+900028	Pirinç unu
+900029	Ragi darısı
+900030	Tapyoka incisi
+900031	Tel şehriye
+900032	Bulgur
+900033	Kırmızı mercimek
+900034	Urad mercimeği
+900035	Börülce
+900036	Barbunya
+900037	Kuru bezelye
+900038	Jaggery şekeri
+900039	Kişniş tozu
+900040	Garam masala
+900041	Karabiber
+900042	Karanfil
+900043	Tarçın
+900044	Rezene
+900045	Ajwain
+900046	Susam
+900047	Karbonat
+900048	Yer fıstığı yağı
+900049	Yoğurt
+900050	Tereyağı
+900051	Paneer
+900052	Peynir
+900053	Patlak pirinç
+900054	Kaju
+900055	Badem
+900056	Kuru üzüm
+900057	Tuzlu çerez
+900058	Erişte
+900059	Papadum
+900060	Ketçap
+900061	Ekmek
+900062	Soğan
+900063	Patates
+900064	Domates
+900065	Sarımsak
+900066	Zencefil
+900067	Şampuan
+900068	Diş fırçası
+900069	Bulaşık deterjanı
+900070	Yer temizleyici
+900071	Tütsü
+900072	Sivrisinek kovucu
+900073	Kibrit
+900074	Kâfur
+900075	Pamuk fitil
+900076	İdli irmiği
+900077	Mısır nişastası
+900078	Mısır gevreği
+900079	Bhagar darısı
+900080	Amarant unu
+900081	Yeşil mercimek
+900082	Kuru yeşil bezelye
+900083	Kulith
+900084	Soya kıyması
+900085	Kavrulmuş kırık nohut
+900086	Kaya tuzu
+900087	Demirhindi
+900088	Çemen tohumu
+900089	Kuru biber
+900090	Kişniş tohumu
+900091	Haşhaş tohumu
+900092	Defne yaprağı
+900093	Kuru çemen yaprağı
+900094	Kimyon tozu
+900095	Pav bhaji baharatı
+900096	Sambar baharatı
+900097	Chole baharatı
+900098	Tavuk baharatı
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Çay baharatı
+900102	Hardal yağı
+900103	Susam yağı
+900104	Ayran
+900105	Krema
+900106	Shrikhand
+900107	Yumurta
+900108	Antep fıstığı
+900109	Ceviz
+900110	Hurma
+900111	Leblebi
+900112	Peksimet
+900113	Cips
+900114	Makarna
+900115	Reçel
+900116	Bal
+900117	Çikolata
+900118	Bournvita
+900119	Şerbet
+900120	Gazlı içecek
+900121	Yeşil biber (acı)
+900122	Taze kişniş
+900123	Köri yaprağı
+900124	Ispanak
+900125	Çemen yaprağı
+900126	Limon
+900127	Karnabahar
+900128	Lahana
+900129	Bamya
+900130	Patlıcan
+900131	Dolmalık biber
+900132	Havuç
+900133	Salatalık
+900134	Pancar
+900135	Bezelye
+900136	Taze fasulye
+900137	Su kabağı
+900138	Muz
+900139	Elma
+900140	Portakal
+900141	Tatlı misket limonu
+900142	Nar
+900143	Üzüm
+900144	Papaya
+900145	Guava
+900146	Hindistan cevizi
+900147	Dettol
+900148	Hijyenik ped
+900149	Saç yağı
+900150	Yüz temizleyici
+900151	Talk pudrası
+900152	Vücut losyonu
+900153	Surf Excel
+900154	Sıvı deterjan
+900155	Bulaşık süngeri
+900156	Colin cam temizleyici
+900157	Çöp poşeti
+900158	Alüminyum folyo
+900159	Kâğıt mendil
+900160	Dhoop tütsüsü
+900161	Kandil yağı
+900162	Pil

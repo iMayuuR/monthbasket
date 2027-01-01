@@ -249,7 +249,7 @@ class _MonthsChartState extends ConsumerState<MonthsChart> {
         ),
         const SizedBox(height: 20),
         SizedBox(
-          height: _height + 30,
+          height: _height + 14 + MediaQuery.textScalerOf(context).scale(19),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

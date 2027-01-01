@@ -1,0 +1,194 @@
+1	Beras
+9	Gandum
+7	Sorgum
+6	Sekoi
+12	Emping beras
+11	Emping beras nipis
+15	Semolina
+13	Tepung gandum
+19	Tepung kacang kuda
+10	Oat
+900001	Muesli
+2	Dal tur
+3	Kacang hijau kupas
+4	Kacang hijau belah berkulit
+900002	Dal kacang kuda
+900003	Kacang hijau
+900004	Kacang moth
+900005	Kacang val
+900006	Kacang kuda hitam
+900007	Kacang kuda
+900008	Gula
+17	Garam
+20	Serbuk cili
+30	Serbuk kunyit
+18	Hing
+900009	Jintan putih
+900010	Biji sawi
+900011	Buah pelaga
+900012	Rempah utuh
+900013	Bunga lawang
+900014	Rempah jeruk
+31	Minyak masak
+900015	Minyak kelapa
+900016	Lemak sayuran Dalda
+21	Minyak sapi
+28	Susu
+24	Susu tepung
+8	Makhana (biji teratai)
+16	Kacang tanah
+32	Biskut
+5	Biskut khari
+22	Kelapa kering
+900017	Jeruk mangga
+14	Teh
+23	Kopi
+27	Glukosa
+29	Mangga Alphonso
+26	Sabun Medimix
+900018	Ubat gigi Colgate
+900019	Pencuci tangan
+900020	Pewarna rambut Indica Easy (hitam)
+25	Vim buku
+900021	Serbuk pencuci Wheel
+900022	Pelembut Comfort
+900023	Sabun basuh
+900024	Harpic
+900025	Semburan serangga HIT
+900026	Penyapu
+900027	Tepung atta
+900028	Tepung beras
+900029	Ragi (sekoi jari)
+900030	Sagu
+900031	Mihun
+900032	Gandum pecah
+900033	Dal merah
+900034	Dal urad
+900035	Kacang mata hitam
+900036	Kacang merah
+900037	Kacang pis kering
+900038	Gula jaggeri
+900039	Serbuk ketumbar
+900040	Garam masala
+900041	Lada hitam
+900042	Bunga cengkih
+900043	Kayu manis
+900044	Jintan manis
+900045	Ajwain
+900046	Bijan
+900047	Soda penaik
+900048	Minyak kacang tanah
+900049	Dadih
+900050	Mentega
+900051	Paneer
+900052	Keju
+900053	Bertih beras
+900054	Kacang gajus
+900055	Badam
+900056	Kismis
+900057	Snek masin
+900058	Mi segera
+900059	Papadom
+900060	Sos tomato
+900061	Roti
+900062	Bawang besar
+900063	Kentang
+900064	Tomato
+900065	Bawang putih
+900066	Halia
+900067	Syampu
+900068	Berus gigi
+900069	Pencuci pinggan
+900070	Pencuci lantai
+900071	Setanggi
+900072	Penghalau nyamuk
+900073	Mancis
+900074	Kapur barus
+900075	Sumbu kapas
+900076	Semolina idli
+900077	Tepung jagung
+900078	Emping jagung
+900079	Sekoi bhagar
+900080	Tepung bayam
+900081	Dal masoor utuh
+900082	Kacang pis hijau kering
+900083	Kacang kulith
+900084	Ketulan soya
+900085	Kacang kuda panggang belah
+900086	Garam batu
+900087	Asam jawa
+900088	Halba
+900089	Cili kering
+900090	Biji ketumbar
+900091	Kas-kas
+900092	Daun bay
+900093	Daun halba kering
+900094	Serbuk jintan
+900095	Rempah pav bhaji
+900096	Rempah sambar
+900097	Rempah chole
+900098	Rempah ayam
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Rempah teh
+900102	Minyak biji sawi
+900103	Minyak bijan
+900104	Susu mentega
+900105	Krim
+900106	Shrikhand
+900107	Telur
+900108	Pistasio
+900109	Walnut
+900110	Kurma
+900111	Kacang kuda panggang
+900112	Rusk
+900113	Kerepek
+900114	Pasta
+900115	Jem
+900116	Madu
+900117	Coklat
+900118	Bournvita
+900119	Sirap
+900120	Minuman ringan
+900121	Cili hijau
+900122	Daun ketumbar
+900123	Daun kari
+900124	Bayam
+900125	Daun halba
+900126	Lemon
+900127	Kubis bunga
+900128	Kubis
+900129	Bendi
+900130	Terung
+900131	Lada benggala
+900132	Lobak merah
+900133	Timun
+900134	Ubi bit
+900135	Kacang pis hijau
+900136	Kacang buncis
+900137	Labu air
+900138	Pisang
+900139	Epal
+900140	Oren
+900141	Limau manis
+900142	Delima
+900143	Anggur
+900144	Betik
+900145	Jambu batu
+900146	Kelapa
+900147	Dettol
+900148	Tuala wanita
+900149	Minyak rambut
+900150	Pencuci muka
+900151	Bedak talkum
+900152	Losen badan
+900153	Surf Excel
+900154	Detergen cecair
+900155	Span penyental
+900156	Pencuci kaca Colin
+900157	Beg sampah
+900158	Kerajang aluminium
+900159	Tisu
+900160	Setanggi dhoop
+900161	Minyak pelita
+900162	Bateri

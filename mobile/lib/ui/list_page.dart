@@ -216,7 +216,7 @@ class QuickAdd extends ConsumerWidget {
                   children: [
                     Icon(LucideIcons.search, size: 20, color: c.muted),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(context.s.quickAdd, maxLines: 1, overflow: TextOverflow.ellipsis, style: Type.body.copyWith(color: c.muted))),
+                    Expanded(child: OneLine(context.s.quickAdd, style: Type.body.copyWith(color: c.muted))),
                   ],
                 ),
               ),

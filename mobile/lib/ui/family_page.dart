@@ -5,15 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../core/estimates.dart';
 import '../data/app.dart';
 import '../data/models.dart';
 import '../l10n/languages.dart';
+import 'about.dart';
 import 'drawings.dart';
 import 'home.dart';
 import 'item_sheet.dart';
@@ -77,7 +76,7 @@ class FamilyPage extends ConsumerWidget {
         SliverToBoxAdapter(child: SectionTitle(s.account)),
         const SliverToBoxAdapter(child: _Account()),
       ],
-      const SliverToBoxAdapter(child: _About()),
+      const SliverToBoxAdapter(child: About()),
     ]);
   }
 }
@@ -111,13 +110,13 @@ class _Alone extends StatelessWidget {
 }
 
 /// The code, big enough to read out, and a picture of it to scan.
-class _Invite extends StatelessWidget {
+class _Invite extends ConsumerWidget {
   const _Invite(this.family);
 
   final Family family;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final (c, s) = (context.c, context.s);
     final code = family.code;
     return Container(
@@ -157,7 +156,7 @@ class _Invite extends StatelessWidget {
               const SizedBox(width: 14),
               Press(
                 label: s.scanToJoin,
-                onTap: () => _bigCode(context),
+                onTap: () => showSheet<void>(context, builder: (_) => const _BigCode()),
                 child: _Qr(code, size: 92),
               ),
             ],
@@ -184,17 +183,39 @@ class _Invite extends StatelessWidget {
     );
   }
 
-  Future<void> _bigCode(BuildContext context) => showSheet<void>(
-        context,
-        builder: (context) => Column(
-          children: [
-            SheetTitle(context.s.scanToJoin),
-            _Qr(family.code, size: 260),
-            const SizedBox(height: 18),
-            Text(family.code, style: Type.display.copyWith(letterSpacing: 5)),
-          ],
-        ),
-      );
+}
+
+/// The code to hold in front of someone else's phone. The head of the family can replace it.
+class _BigCode extends ConsumerWidget {
+  const _BigCode();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.s;
+    final (code, mine) = ref.watch(appProvider.select((app) => (app.family?.code ?? '', app.isOwner)));
+    return Column(
+      children: [
+        SheetTitle(s.scanToJoin),
+        _Qr(code, size: 240),
+        const SizedBox(height: 18),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(code, textDirection: TextDirection.ltr, style: Type.display.copyWith(letterSpacing: 5))),
+        if (mine) ...[
+          const SizedBox(height: 22),
+          RowGroup([
+            RowButton(
+              icon: LucideIcons.refreshCw,
+              title: s.newCode,
+              text: s.newCodeText,
+              onTap: () async {
+                if (!await confirm(context, title: '${s.newCode}?', text: s.newCodeText, action: s.newCode) || !context.mounted) return;
+                await attempt(context, ref.read(appProvider.notifier).newCode);
+              },
+            ),
+          ]),
+        ],
+      ],
+    );
+  }
 }
 
 class _Qr extends StatelessWidget {
@@ -618,40 +639,6 @@ class _Account extends ConsumerWidget {
           ),
         ]),
       ],
-    );
-  }
-}
-
-class _About extends StatelessWidget {
-  const _About();
-
-  @override
-  Widget build(BuildContext context) {
-    final (c, s) = (context.c, context.s);
-    Widget link(String text, VoidCallback onTap) => Press(
-          onTap: onTap,
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12), child: Text(text, style: Type.label.copyWith(color: c.muted))),
-        );
-    return Padding(
-      padding: const EdgeInsets.only(top: 26),
-      child: Column(
-        children: [
-          const Logo(size: 46),
-          const SizedBox(height: 10),
-          Text('MonthBasket', style: Type.name),
-          FutureBuilder(
-            future: PackageInfo.fromPlatform(),
-            builder: (context, info) => Text(info.hasData ? s.version(info.data!.version) : '', style: Type.small.copyWith(color: c.muted)),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              link(s.privacy, () => launchUrl(Uri.parse('$webAddress/privacy'), mode: LaunchMode.externalApplication)),
-              link(s.licences, () => showLicensePage(context: context, applicationName: 'MonthBasket')),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

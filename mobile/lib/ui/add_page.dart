@@ -87,15 +87,16 @@ class _AddPageState extends ConsumerState<AddPage> {
                       textInputAction: TextInputAction.search,
                       style: Type.name,
                       decoration: InputDecoration(
-                        hintText: s.searchHint,
-                        hintMaxLines: 1,
+                        hint: OneLine(s.searchHint, style: Type.body.copyWith(color: c.muted)),
                         contentPadding: const EdgeInsetsDirectional.only(start: 18, top: 15, bottom: 15),
                         suffixIcon: _search.text.isEmpty
                             ? Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   RoundButton(LucideIcons.mic, size: 42, label: s.speakList, back: Colors.transparent, onTap: () => speakList(context, ref, widget.month)),
-                                  RoundButton(LucideIcons.camera, size: 42, label: s.photoOfList, back: Colors.transparent, onTap: () => photoOfList(context, ref, widget.month)),
+                                  // On a narrow phone the words need the room. The page before this one has the camera too.
+                                  if (MediaQuery.sizeOf(context).width >= 380)
+                                    RoundButton(LucideIcons.camera, size: 42, label: s.photoOfList, back: Colors.transparent, onTap: () => photoOfList(context, ref, widget.month)),
                                   const SizedBox(width: 4),
                                 ],
                               )
@@ -142,7 +143,7 @@ class _AddPageState extends ConsumerState<AddPage> {
                     sliver: SliverGrid.builder(
                       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                         maxCrossAxisExtent: 150,
-                        mainAxisExtent: 194 + 24 * (MediaQuery.textScalerOf(context).scale(10) / 10 - 1) * 3,
+                        mainAxisExtent: 198 + 24 * (MediaQuery.textScalerOf(context).scale(10) / 10 - 1) * 3,
                         mainAxisSpacing: 10,
                         crossAxisSpacing: 10,
                       ),
@@ -178,7 +179,7 @@ class _Aisles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 104,
+        height: 72 + MediaQuery.textScalerOf(context).scale(32),
         child: ListView(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: side - 4),
@@ -229,7 +230,7 @@ class _Aisle extends StatelessWidget {
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: Text(title, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: Type.tiny.copyWith(height: 1.2, color: on ? c.ink : c.muted)),
+              child: WholeWords(title, align: TextAlign.center, style: Type.tiny.copyWith(height: 1.2, color: on ? c.ink : c.muted)),
             ),
           ],
         ),
@@ -267,7 +268,7 @@ class _PlanCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(context.s.planMeal, style: Type.name),
-                  Text(context.s.planHint, maxLines: 1, overflow: TextOverflow.ellipsis, style: Type.small.copyWith(color: c.muted)),
+                  OneLine(context.s.planHint, style: Type.small.copyWith(color: c.muted)),
                 ],
               ),
             ),
@@ -301,6 +302,7 @@ class _ShelfCard extends ConsumerWidget {
     final on = entry != null;
     // "2 kg rice" while the list says 5 kg: the button offers the change.
     final change = on && quantity.isNotEmpty && w.quantity(quantity) != w.quantity(entry.quantity);
+    final strong = context.isDark ? Color.lerp(c.accent, c.ink, 0.25) : c.accent;
 
     void add() {
       if (entry == null) {
@@ -334,13 +336,11 @@ class _ShelfCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(w.nameOf(item), maxLines: 2, overflow: TextOverflow.ellipsis, style: Type.label.copyWith(height: 1.18)),
+                    WholeWords(w.nameOf(item), style: Type.label.copyWith(height: 1.18)),
                     const Spacer(),
-                    Text(
+                    OneLine(
                       estimate.source == EstimateSource.unknown ? w.quantity(amount) : '${w.quantity(amount)} · ${w.round(estimate.total)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Type.small.copyWith(fontSize: 12.5, color: c.muted),
+                      style: Type.small.copyWith(fontSize: 12.5, color: on ? c.ink : c.muted, fontWeight: on ? FontWeight.w700 : null),
                     ),
                     const SizedBox(height: 6),
                   ],
@@ -364,7 +364,18 @@ class _ShelfCard extends ConsumerWidget {
                         height: 36,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(12)),
-                        child: Text(change ? '${s.edit}: ${w.quantity(quantity)}' : s.add, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: Type.label.copyWith(fontWeight: FontWeight.w800, color: context.isDark ? Color.lerp(c.accent, c.ink, 0.25) : c.accent)),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Semantics(
+                          label: change ? '${s.edit}: ${w.quantity(quantity)}' : s.add,
+                          excludeSemantics: true,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (change) ...[Icon(LucideIcons.pencil, size: 14, color: strong), const SizedBox(width: 6)],
+                              Flexible(child: OneLine(change ? w.quantity(quantity) : s.add, align: Alignment.center, style: Type.label.copyWith(fontWeight: FontWeight.w800, color: strong))),
+                            ],
+                          ),
+                        ),
                       ),
               ),
             ),
@@ -447,8 +458,8 @@ class _Basket extends ConsumerWidget {
           onTap: () => Navigator.pop(context),
           depth: 0.98,
           child: Container(
-            height: 66,
-            padding: const EdgeInsetsDirectional.only(start: 20, end: 12),
+            constraints: const BoxConstraints(minHeight: 66),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 12, 8),
             decoration: BoxDecoration(
               color: c.accent,
               borderRadius: BorderRadius.circular(24),
@@ -458,7 +469,7 @@ class _Basket extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(context.s.itemCount(count), maxLines: 1, style: Type.small.copyWith(color: c.accentInk.withValues(alpha: 0.8), height: 1.2)),
@@ -467,11 +478,11 @@ class _Basket extends ConsumerWidget {
                   ),
                 ),
                 Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  alignment: Alignment.center,
+                  constraints: const BoxConstraints(minHeight: 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                   decoration: BoxDecoration(color: c.accentInk.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(16)),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(context.s.done, style: Type.name.copyWith(color: c.accentInk)),
                       const SizedBox(width: 8),

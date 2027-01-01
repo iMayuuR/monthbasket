@@ -94,7 +94,10 @@ class _MonthBasketState extends ConsumerState<MonthBasket> with WidgetsBindingOb
       locale: localeOf(prefs.language),
       supportedLocales: [for (final language in languages) localeOf(language.code)],
       localizationsDelegates: localizationsDelegates,
-      builder: (context, child) => AnnotatedRegion(value: systemBars(Theme.of(context).brightness), child: WordsScope(child: child!)),
+      // Android can start with a window of no size at all, which no page is made for.
+      builder: (context, child) => MediaQuery.sizeOf(context).isEmpty
+          ? const SizedBox.shrink()
+          : AnnotatedRegion(value: systemBars(Theme.of(context).brightness), child: WordsScope(child: child!)),
       home: const Gate(),
     );
   }

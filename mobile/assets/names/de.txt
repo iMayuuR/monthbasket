@@ -1,0 +1,194 @@
+1	Reis
+9	Weizen
+7	Sorghumhirse
+6	Perlhirse
+12	Reisflocken
+11	Feine Reisflocken
+15	Grieß
+13	Weißmehl
+19	Kichererbsenmehl
+10	Haferflocken
+900001	Müsli
+2	Toor Dal
+3	Moong Dal
+4	Moong Dal mit Schale
+900002	Chana Dal
+900003	Mungbohnen
+900004	Mottenbohnen
+900005	Val-Bohnen
+900006	Braune Kichererbsen
+900007	Kichererbsen
+900008	Zucker
+17	Salz
+20	Chilipulver
+30	Kurkuma
+18	Asafoetida
+900009	Kreuzkümmel
+900010	Senfkörner
+900011	Kardamom
+900012	Ganze Gewürze
+900013	Sternanis
+900014	Gewürz für Pickles
+31	Speiseöl
+900015	Kokosöl
+900016	Dalda Pflanzenfett
+21	Ghee
+28	Milch
+24	Milchpulver
+8	Makhana (Lotussamen)
+16	Erdnüsse
+32	Kekse
+5	Khari-Blätterteig
+22	Getrocknete Kokosnuss
+900017	Mango-Pickle
+14	Tee
+23	Kaffee
+27	Traubenzucker
+29	Alphonso-Mango
+26	Medimix-Seife
+900018	Colgate-Zahnpasta
+900019	Handseife
+900020	Indica Easy Haarfarbe (schwarz)
+25	Vim-Spülstück
+900021	Wheel-Waschpulver
+900022	Comfort-Weichspüler
+900023	Waschseife
+900024	Harpic WC-Reiniger
+900025	HIT-Insektenspray
+900026	Besen
+900027	Vollkornmehl
+900028	Reismehl
+900029	Fingerhirse
+900030	Tapiokaperlen
+900031	Fadennudeln
+900032	Weizenschrot
+900033	Rote Linsen
+900034	Urad Dal
+900035	Augenbohnen
+900036	Kidneybohnen
+900037	Trockenerbsen
+900038	Jaggery
+900039	Korianderpulver
+900040	Garam Masala
+900041	Schwarzer Pfeffer
+900042	Nelken
+900043	Zimt
+900044	Fenchelsamen
+900045	Ajowan
+900046	Sesam
+900047	Natron
+900048	Erdnussöl
+900049	Joghurt
+900050	Butter
+900051	Paneer
+900052	Käse
+900053	Puffreis
+900054	Cashews
+900055	Mandeln
+900056	Rosinen
+900057	Knabbermischung
+900058	Nudeln
+900059	Papadam
+900060	Ketchup
+900061	Brot
+900062	Zwiebeln
+900063	Kartoffeln
+900064	Tomaten
+900065	Knoblauch
+900066	Ingwer
+900067	Shampoo
+900068	Zahnbürste
+900069	Spülmittel
+900070	Bodenreiniger
+900071	Räucherstäbchen
+900072	Mückenschutz
+900073	Streichhölzer
+900074	Kampfer
+900075	Baumwolldochte
+900076	Idli-Grieß
+900077	Maisstärke
+900078	Cornflakes
+900079	Bhagar-Hirse
+900080	Amaranthmehl
+900081	Ganze Linsen
+900082	Trockene grüne Erbsen
+900083	Pferdebohnen (Kulith)
+900084	Sojastücke
+900085	Geröstete halbe Kichererbsen
+900086	Steinsalz
+900087	Tamarinde
+900088	Bockshornkleesamen
+900089	Getrocknete Chilis
+900090	Koriandersamen
+900091	Mohn
+900092	Lorbeerblätter
+900093	Getrocknete Bockshornkleeblätter
+900094	Kreuzkümmelpulver
+900095	Pav-Bhaji-Gewürz
+900096	Sambar-Gewürz
+900097	Chole-Gewürz
+900098	Hähnchen-Gewürz
+900099	Kitchen King Masala
+900100	Chaat Masala
+900101	Teegewürz
+900102	Senföl
+900103	Sesamöl
+900104	Buttermilch
+900105	Sahne
+900106	Shrikhand
+900107	Eier
+900108	Pistazien
+900109	Walnüsse
+900110	Datteln
+900111	Geröstete Kichererbsen
+900112	Zwieback
+900113	Chips
+900114	Pasta
+900115	Marmelade
+900116	Honig
+900117	Schokolade
+900118	Bournvita
+900119	Sirup
+900120	Limonade
+900121	Grüne Chilis
+900122	Frischer Koriander
+900123	Curryblätter
+900124	Spinat
+900125	Bockshornkleeblätter
+900126	Zitronen
+900127	Blumenkohl
+900128	Weißkohl
+900129	Okra
+900130	Aubergine
+900131	Paprika
+900132	Karotten
+900133	Gurke
+900134	Rote Bete
+900135	Grüne Erbsen
+900136	Grüne Bohnen
+900137	Flaschenkürbis
+900138	Bananen
+900139	Äpfel
+900140	Orangen
+900141	Süße Limette
+900142	Granatapfel
+900143	Trauben
+900144	Papaya
+900145	Guave
+900146	Kokosnuss
+900147	Dettol
+900148	Damenbinden
+900149	Haaröl
+900150	Gesichtsreiniger
+900151	Talkumpuder
+900152	Körperlotion
+900153	Surf Excel
+900154	Flüssigwaschmittel
+900155	Topfschwamm
+900156	Colin Glasreiniger
+900157	Müllbeutel
+900158	Alufolie
+900159	Taschentücher
+900160	Dhoop-Räucherwerk
+900161	Lampenöl
+900162	Batterien

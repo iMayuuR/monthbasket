@@ -1,0 +1,194 @@
+1	Gạo
+9	Lúa mì
+7	Cao lương
+6	Kê ngọc trai
+12	Gạo dẹt
+11	Gạo dẹt mỏng
+15	Bột semolina
+13	Bột mì trắng
+19	Bột đậu gà
+10	Yến mạch
+900001	Muesli
+2	Đậu toor
+3	Đậu xanh cà vỏ
+4	Đậu xanh vỡ còn vỏ
+900002	Đậu gà vỡ
+900003	Đậu xanh
+900004	Đậu moth
+900005	Đậu val
+900006	Đậu gà nâu
+900007	Đậu gà
+900008	Đường
+17	Muối
+20	Bột ớt
+30	Bột nghệ
+18	A ngùy
+900009	Thì là Ai Cập
+900010	Hạt mù tạt
+900011	Bạch đậu khấu
+900012	Gia vị nguyên
+900013	Hoa hồi
+900014	Gia vị muối chua
+31	Dầu ăn
+900015	Dầu dừa
+900016	Mỡ thực vật Dalda
+21	Bơ ghee
+28	Sữa
+24	Sữa bột
+8	Hạt sen makhana
+16	Đậu phộng
+32	Bánh quy
+5	Bánh khari
+22	Dừa khô
+900017	Xoài muối
+14	Trà
+23	Cà phê
+27	Glucose
+29	Xoài Alphonso
+26	Xà phòng Medimix
+900018	Kem đánh răng Colgate
+900019	Nước rửa tay
+900020	Thuốc nhuộm Indica Easy (đen)
+25	Vim bánh
+900021	Bột giặt Wheel
+900022	Nước xả Comfort
+900023	Xà phòng giặt
+900024	Nước tẩy Harpic
+900025	Bình xịt HIT
+900026	Chổi
+900027	Bột mì nguyên cám
+900028	Bột gạo
+900029	Kê ragi
+900030	Bột báng
+900031	Bún khô
+900032	Lúa mì vỡ
+900033	Đậu lăng đỏ
+900034	Đậu urad
+900035	Đậu mắt đen
+900036	Đậu đỏ tây
+900037	Đậu Hà Lan khô
+900038	Đường thốt nốt
+900039	Bột ngò
+900040	Garam masala
+900041	Tiêu đen
+900042	Đinh hương
+900043	Quế
+900044	Tiểu hồi
+900045	Ajwain
+900046	Mè
+900047	Muối nở
+900048	Dầu phộng
+900049	Sữa chua
+900050	Bơ
+900051	Paneer
+900052	Phô mai
+900053	Gạo nổ
+900054	Hạt điều
+900055	Hạnh nhân
+900056	Nho khô
+900057	Đồ ăn vặt mặn
+900058	Mì gói
+900059	Bánh papad
+900060	Tương cà
+900061	Bánh mì
+900062	Hành tây
+900063	Khoai tây
+900064	Cà chua
+900065	Tỏi
+900066	Gừng
+900067	Dầu gội
+900068	Bàn chải đánh răng
+900069	Nước rửa chén
+900070	Nước lau sàn
+900071	Nhang
+900072	Thuốc đuổi muỗi
+900073	Diêm
+900074	Long não
+900075	Tim đèn bông
+900076	Bột idli
+900077	Bột bắp
+900078	Bánh bắp
+900079	Kê bhagar
+900080	Bột dền
+900081	Đậu lăng nguyên
+900082	Đậu Hà Lan xanh khô
+900083	Đậu kulith
+900084	Đạm đậu nành
+900085	Đậu gà rang vỡ
+900086	Muối mỏ
+900087	Me
+900088	Hạt cỏ cà ri
+900089	Ớt khô
+900090	Hạt ngò
+900091	Hạt anh túc
+900092	Lá nguyệt quế
+900093	Lá cỏ cà ri khô
+900094	Bột thì là
+900095	Gia vị pav bhaji
+900096	Gia vị sambar
+900097	Gia vị chole
+900098	Gia vị gà
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Gia vị trà
+900102	Dầu mù tạt
+900103	Dầu mè
+900104	Sữa bơ
+900105	Kem tươi
+900106	Shrikhand
+900107	Trứng
+900108	Hạt dẻ cười
+900109	Óc chó
+900110	Chà là
+900111	Đậu gà rang
+900112	Bánh mì sấy
+900113	Khoai tây chiên
+900114	Nui
+900115	Mứt
+900116	Mật ong
+900117	Sô-cô-la
+900118	Bournvita
+900119	Si-rô
+900120	Nước ngọt
+900121	Ớt xanh
+900122	Ngò rí
+900123	Lá cà ri
+900124	Cải bó xôi
+900125	Lá cỏ cà ri
+900126	Chanh
+900127	Bông cải trắng
+900128	Bắp cải
+900129	Đậu bắp
+900130	Cà tím
+900131	Ớt chuông
+900132	Cà rốt
+900133	Dưa leo
+900134	Củ dền
+900135	Đậu Hà Lan
+900136	Đậu que
+900137	Bầu
+900138	Chuối
+900139	Táo
+900140	Cam
+900141	Chanh ngọt
+900142	Lựu
+900143	Nho
+900144	Đu đủ
+900145	Ổi
+900146	Dừa
+900147	Dettol
+900148	Băng vệ sinh
+900149	Dầu dưỡng tóc
+900150	Sữa rửa mặt
+900151	Phấn rôm
+900152	Sữa dưỡng thể
+900153	Surf Excel
+900154	Nước giặt
+900155	Miếng cọ rửa
+900156	Nước lau kính Colin
+900157	Túi rác
+900158	Giấy bạc
+900159	Khăn giấy
+900160	Nhang dhoop
+900161	Dầu đèn
+900162	Pin

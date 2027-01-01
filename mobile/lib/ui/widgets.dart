@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -302,6 +304,58 @@ class Rolling extends StatelessWidget {
         curve: Motion.ease,
         builder: (context, shown, _) => Semantics(label: format(value), excludeSemantics: true, child: Text(format(shown), style: style, maxLines: 1)),
       );
+}
+
+/// One line of text that gets a little smaller where a language needs longer words, before anything is cut off.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key, this.style, this.least = 0.72, this.align = AlignmentDirectional.centerStart});
+
+  final String text;
+  final TextStyle? style;
+
+  /// How small it may get, as a part of its size.
+  final double least;
+  final AlignmentGeometry align;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, room) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: align,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: room.maxWidth / least),
+            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+          ),
+        ),
+      );
+}
+
+/// Text whose longest word fits on one line. A long word makes the letters smaller, so that no word is broken in two.
+class WholeWords extends StatelessWidget {
+  const WholeWords(this.text, {super.key, required this.style, this.lines = 2, this.align});
+
+  final String text;
+  final TextStyle style;
+  final int lines;
+  final TextAlign? align;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, room) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final word = painter.minIntrinsicWidth;
+        painter.dispose();
+        return Text(
+          text,
+          maxLines: lines,
+          textAlign: align,
+          overflow: TextOverflow.ellipsis,
+          style: word <= room.maxWidth ? style : style.copyWith(fontSize: style.fontSize! * max(0.7, room.maxWidth / word * 0.99)),
+        );
+      });
 }
 
 class SectionTitle extends StatelessWidget {

@@ -1,0 +1,194 @@
+1	Bigas
+9	Trigo
+7	Sorghum
+6	Pearl millet
+12	Pinipig
+11	Manipis na pinipig
+15	Semolina
+13	Harina
+19	Harina ng garbanzos
+10	Oats
+900001	Muesli
+2	Toor dal
+3	Monggo na binalatan
+4	Hating monggo na may balat
+900002	Hating garbanzos
+900003	Monggo
+900004	Moth beans
+900005	Val beans
+900006	Kayumangging garbanzos
+900007	Garbanzos
+900008	Asukal
+17	Asin
+20	Chili powder
+30	Luyang dilaw na pulbos
+18	Asafoetida
+900009	Cumin
+900010	Buto ng mustasa
+900011	Cardamom
+900012	Buong pampalasa
+900013	Star anise
+900014	Pampalasa sa atsara
+31	Mantika
+900015	Langis ng niyog
+900016	Dalda
+21	Ghee
+28	Gatas
+24	Gatas na pulbos
+8	Makhana (buto ng lotus)
+16	Mani
+32	Biskwit
+5	Khari
+22	Tuyong niyog
+900017	Atsarang mangga
+14	Tsaa
+23	Kape
+27	Glucose
+29	Manggang Alphonso
+26	Sabon na Medimix
+900018	Colgate
+900019	Sabong panghugas ng kamay
+900020	Pangkulay ng buhok Indica Easy (itim)
+25	Vim bar
+900021	Wheel na sabong panlaba
+900022	Comfort
+900023	Sabong panlaba
+900024	Harpic
+900025	HIT pamatay-insekto
+900026	Walis
+900027	Atta (harinang buo)
+900028	Harina ng bigas
+900029	Ragi
+900030	Sago
+900031	Misua
+900032	Durog na trigo
+900033	Pulang lentil
+900034	Urad dal
+900035	Paayap
+900036	Pulang kidney beans
+900037	Tuyong gisantes
+900038	Panutsa
+900039	Coriander powder
+900040	Garam masala
+900041	Paminta
+900042	Clove
+900043	Kanela
+900044	Haras
+900045	Ajwain
+900046	Linga
+900047	Baking soda
+900048	Mantika ng mani
+900049	Yogurt
+900050	Mantikilya
+900051	Paneer
+900052	Keso
+900053	Ampao
+900054	Kasuy
+900055	Almendras
+900056	Pasas
+900057	Maalat na chichirya
+900058	Instant noodles
+900059	Papad
+900060	Ketchup
+900061	Tinapay
+900062	Sibuyas
+900063	Patatas
+900064	Kamatis
+900065	Bawang
+900066	Luya
+900067	Shampoo
+900068	Sipilyo
+900069	Panghugas ng pinggan
+900070	Panlinis ng sahig
+900071	Insenso
+900072	Pantaboy ng lamok
+900073	Posporo
+900074	Alcanfor
+900075	Mitsa
+900076	Rava para sa idli
+900077	Cornstarch
+900078	Corn flakes
+900079	Bhagar
+900080	Harina ng amaranth
+900081	Buong lentil
+900082	Tuyong berdeng gisantes
+900083	Kulith
+900084	Soya chunks
+900085	Tinustang hating garbanzos
+900086	Batong asin
+900087	Sampalok
+900088	Buto ng fenugreek
+900089	Tuyong sili
+900090	Buto ng kulantro
+900091	Poppy seeds
+900092	Laurel
+900093	Tuyong dahon ng fenugreek
+900094	Cumin powder
+900095	Pav bhaji masala
+900096	Sambar masala
+900097	Chole masala
+900098	Chicken masala
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Pampalasa sa tsaa
+900102	Langis ng mustasa
+900103	Langis ng linga
+900104	Buttermilk
+900105	Krema
+900106	Shrikhand
+900107	Itlog
+900108	Pistachio
+900109	Walnut
+900110	Datiles
+900111	Tinustang garbanzos
+900112	Biskotso
+900113	Chips
+900114	Pasta
+900115	Jam
+900116	Pulot-pukyutan
+900117	Tsokolate
+900118	Bournvita
+900119	Syrup
+900120	Softdrinks
+900121	Siling haba
+900122	Wansoy
+900123	Dahon ng curry
+900124	Spinach
+900125	Dahon ng fenugreek
+900126	Lemon
+900127	Cauliflower
+900128	Repolyo
+900129	Okra
+900130	Talong
+900131	Bell pepper
+900132	Karot
+900133	Pipino
+900134	Beets
+900135	Gisantes
+900136	Baguio beans
+900137	Upo
+900138	Saging
+900139	Mansanas
+900140	Dalandan
+900141	Matamis na dayap
+900142	Granada
+900143	Ubas
+900144	Papaya
+900145	Bayabas
+900146	Niyog
+900147	Dettol
+900148	Napkin
+900149	Langis sa buhok
+900150	Panghilamos
+900151	Pulbos
+900152	Lotion
+900153	Surf Excel
+900154	Likidong sabong panlaba
+900155	Pangkuskos
+900156	Colin panlinis ng salamin
+900157	Supot ng basura
+900158	Aluminum foil
+900159	Tissue
+900160	Dhoop
+900161	Langis ng lampara
+900162	Baterya

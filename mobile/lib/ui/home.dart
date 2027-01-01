@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app.dart';
+import 'about.dart';
 import 'add_page.dart';
 import 'bills_page.dart';
 import 'family_page.dart';
@@ -208,7 +209,7 @@ class _BarButton extends StatelessWidget {
                   child: on
                       ? Padding(
                           padding: const EdgeInsetsDirectional.only(start: 9),
-                          child: Text(tab.title, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: Type.label.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: c.accentInk)),
+                          child: OneLine(tab.title, style: Type.label.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: c.accentInk)),
                         )
                       : const SizedBox(height: 20),
                 ),
@@ -286,14 +287,21 @@ class MonthHeader extends ConsumerWidget {
   }
 }
 
-/// Only there when changes are waiting for internet.
+/// Only there when changes are waiting for internet, or when there is a newer app.
 class _SyncNote extends ConsumerWidget {
   const _SyncNote();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(appProvider.select((app) => app.unsent ? app.status : SyncStatus.idle));
-    final text = switch (status) { SyncStatus.offline => context.s.offline, SyncStatus.failed => context.s.notSaved, _ => null };
+    final newer = ref.watch(newVersionProvider).value;
+    final (text, icon) = switch (status) {
+      SyncStatus.offline => (context.s.offline, LucideIcons.wifiOff),
+      SyncStatus.failed => (context.s.notSaved, LucideIcons.cloudAlert),
+      _ when newer != null => (context.s.newVersion, LucideIcons.download),
+      _ => (null, LucideIcons.cloud),
+    };
+    final download = icon == LucideIcons.download ? newer : null;
     return AnimatedSize(
       duration: context.still ? Duration.zero : Motion.normal,
       curve: Motion.ease,
@@ -303,15 +311,18 @@ class _SyncNote extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 14),
               child: Semantics(
                 liveRegion: true,
-                child: Panel(
-                  radius: 16,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  child: Row(
-                    children: [
-                      Icon(status == SyncStatus.offline ? LucideIcons.wifiOff : LucideIcons.cloudAlert, size: 18, color: context.c.muted),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(text, style: Type.small)),
-                    ],
+                child: Press(
+                  onTap: download == null ? null : () => getNewVersion(download),
+                  child: Panel(
+                    radius: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    child: Row(
+                      children: [
+                        Icon(icon, size: 18, color: download == null ? context.c.muted : context.c.accent),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(text, style: download == null ? Type.small : Type.label)),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -1,0 +1,194 @@
+1	Arroz
+9	Trigo
+7	Sorgo
+6	Milheto
+12	Flocos de arroz
+11	Flocos de arroz finos
+15	Sêmola
+13	Farinha branca
+19	Farinha de grão-de-bico
+10	Aveia
+900001	Muesli
+2	Lentilha toor
+3	Lentilha moong
+4	Moong partido com casca
+900002	Grão-de-bico partido
+900003	Feijão moong
+900004	Feijão moth
+900005	Feijão val
+900006	Grão-de-bico preto
+900007	Grão-de-bico
+900008	Açúcar
+17	Sal
+20	Pimenta em pó
+30	Cúrcuma
+18	Assa-fétida
+900009	Cominho
+900010	Sementes de mostarda
+900011	Cardamomo
+900012	Especiarias inteiras
+900013	Anis-estrelado
+900014	Tempero para picles
+31	Óleo
+900015	Óleo de coco
+900016	Gordura vegetal Dalda
+21	Ghee
+28	Leite
+24	Leite em pó
+8	Makhana (sementes de lótus)
+16	Amendoim
+32	Biscoitos
+5	Biscoito folhado
+22	Coco seco
+900017	Picles de manga
+14	Chá
+23	Café
+27	Glicose
+29	Manga Alphonso
+26	Sabonete Medimix
+900018	Creme dental Colgate
+900019	Sabonete líquido
+900020	Tintura Indica Easy (preta)
+25	Vim em barra
+900021	Sabão em pó Wheel
+900022	Amaciante Comfort
+900023	Sabão para roupa
+900024	Limpador Harpic
+900025	Inseticida HIT
+900026	Vassoura
+900027	Farinha integral
+900028	Farinha de arroz
+900029	Milheto ragi
+900030	Pérolas de tapioca
+900031	Aletria
+900032	Trigo partido
+900033	Lentilha vermelha
+900034	Lentilha urad
+900035	Feijão-fradinho
+900036	Feijão vermelho
+900037	Ervilha seca
+900038	Rapadura
+900039	Coentro em pó
+900040	Garam masala
+900041	Pimenta-do-reino
+900042	Cravo
+900043	Canela
+900044	Erva-doce
+900045	Ajwain
+900046	Gergelim
+900047	Bicarbonato
+900048	Óleo de amendoim
+900049	Iogurte
+900050	Manteiga
+900051	Paneer
+900052	Queijo
+900053	Arroz tufado
+900054	Castanha de caju
+900055	Amêndoas
+900056	Uvas-passas
+900057	Petisco salgado
+900058	Macarrão instantâneo
+900059	Papadum
+900060	Ketchup
+900061	Pão
+900062	Cebola
+900063	Batata
+900064	Tomate
+900065	Alho
+900066	Gengibre
+900067	Xampu
+900068	Escova de dentes
+900069	Detergente
+900070	Limpador de piso
+900071	Incenso
+900072	Repelente de mosquitos
+900073	Fósforos
+900074	Cânfora
+900075	Pavios de algodão
+900076	Sêmola para idli
+900077	Amido de milho
+900078	Flocos de milho
+900079	Painço bhagar
+900080	Farinha de amaranto
+900081	Lentilha inteira
+900082	Ervilha verde seca
+900083	Kulith
+900084	Soja texturizada
+900085	Grão-de-bico torrado partido
+900086	Sal de rocha
+900087	Tamarindo
+900088	Feno-grego
+900089	Pimenta seca
+900090	Sementes de coentro
+900091	Sementes de papoula
+900092	Louro
+900093	Folhas secas de feno-grego
+900094	Cominho em pó
+900095	Tempero pav bhaji
+900096	Tempero sambar
+900097	Tempero chole
+900098	Tempero para frango
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Especiarias para chá
+900102	Óleo de mostarda
+900103	Óleo de gergelim
+900104	Leitelho
+900105	Creme de leite
+900106	Shrikhand
+900107	Ovos
+900108	Pistache
+900109	Nozes
+900110	Tâmaras
+900111	Grão-de-bico torrado
+900112	Torradas
+900113	Batata frita
+900114	Massa
+900115	Geleia
+900116	Mel
+900117	Chocolate
+900118	Bournvita
+900119	Xarope
+900120	Refrigerante
+900121	Pimenta verde
+900122	Coentro fresco
+900123	Folhas de curry
+900124	Espinafre
+900125	Folhas de feno-grego
+900126	Limão
+900127	Couve-flor
+900128	Repolho
+900129	Quiabo
+900130	Berinjela
+900131	Pimentão
+900132	Cenoura
+900133	Pepino
+900134	Beterraba
+900135	Ervilha
+900136	Vagem
+900137	Cabaça
+900138	Banana
+900139	Maçã
+900140	Laranja
+900141	Lima doce
+900142	Romã
+900143	Uva
+900144	Mamão
+900145	Goiaba
+900146	Coco
+900147	Dettol
+900148	Absorventes
+900149	Óleo para cabelo
+900150	Sabonete facial
+900151	Talco
+900152	Loção corporal
+900153	Surf Excel
+900154	Detergente líquido para roupa
+900155	Esponja de aço
+900156	Limpa-vidros Colin
+900157	Sacos de lixo
+900158	Papel-alumínio
+900159	Lenços de papel
+900160	Incenso dhoop
+900161	Óleo para lamparina
+900162	Pilhas

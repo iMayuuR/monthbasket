@@ -87,11 +87,14 @@ class Words {
   String money(num amount) {
     final (whole, cents) = _formats[currency] ??= _formatsOf(currency);
     final isWhole = amount.abs() >= 100 || (amount - amount.roundToDouble()).abs() < 0.005;
-    return (isWhole ? whole : cents).format(amount);
+    return _inOnePiece((isWhole ? whole : cents).format(amount));
   }
 
   /// Without paise, for estimates.
-  String round(num amount) => (_formats[currency] ??= _formatsOf(currency)).$1.format(amount);
+  String round(num amount) => _inOnePiece((_formats[currency] ??= _formatsOf(currency)).$1.format(amount));
+
+  /// Among words that run from right to left, the sign of the currency would jump to the other side of the number.
+  String _inOnePiece(String money) => const {'ar', 'fa', 'he', 'ks', 'sd', 'ur'}.contains(code) ? '\u2066$money\u2069' : money;
 
   static (NumberFormat, NumberFormat) _formatsOf(String currency) {
     final locale = currency == 'INR' ? 'en_IN' : 'en_US';

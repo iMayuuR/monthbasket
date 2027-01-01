@@ -1,0 +1,194 @@
+1	Mchele
+9	Ngano
+7	Mtama
+6	Uwele
+12	Mchele bapa
+11	Mchele bapa mwembamba
+15	Semolina
+13	Unga mweupe
+19	Unga wa dengu
+10	Shayiri (oats)
+900001	Muesli
+2	Mbaazi zilizopasuliwa
+3	Choroko zilizomenywa
+4	Choroko zilizopasuliwa
+900002	Dengu zilizopasuliwa
+900003	Choroko
+900004	Maharage ya moth
+900005	Fiwi
+900006	Dengu kahawia
+900007	Dengu
+900008	Sukari
+17	Chumvi
+20	Pilipili ya unga
+30	Binzari
+18	Hing
+900009	Bizari nyembamba
+900010	Mbegu za haradali
+900011	Iliki
+900012	Viungo vizima
+900013	Nyota ya anise
+900014	Viungo vya achari
+31	Mafuta ya kupikia
+900015	Mafuta ya nazi
+900016	Mafuta ya Dalda
+21	Samli
+28	Maziwa
+24	Maziwa ya unga
+8	Makhana
+16	Karanga
+32	Biskuti
+5	Biskuti za khari
+22	Nazi kavu
+900017	Achari ya embe
+14	Majani ya chai
+23	Kahawa
+27	Glukosi
+29	Embe la Alphonso
+26	Sabuni ya Medimix
+900018	Dawa ya meno Colgate
+900019	Sabuni ya mikono
+900020	Rangi ya nywele Indica Easy (nyeusi)
+25	Vim ya kipande
+900021	Sabuni ya unga Wheel
+900022	Comfort
+900023	Sabuni ya kufulia
+900024	Harpic
+900025	Dawa ya wadudu HIT
+900026	Ufagio
+900027	Unga wa atta
+900028	Unga wa mchele
+900029	Ulezi
+900030	Sago
+900031	Tambi
+900032	Ngano iliyovunjwa
+900033	Dengu nyekundu
+900034	Dengu nyeusi (urad)
+900035	Kunde
+900036	Maharage mekundu
+900037	Njegere kavu
+900038	Sukari guru
+900039	Giligilani ya unga
+900040	Garam masala
+900041	Pilipili manga
+900042	Karafuu
+900043	Mdalasini
+900044	Shamari
+900045	Ajwain
+900046	Ufuta
+900047	Magadi soda
+900048	Mafuta ya karanga
+900049	Mtindi
+900050	Siagi
+900051	Paneer
+900052	Jibini
+900053	Bisi za mchele
+900054	Korosho
+900055	Lozi
+900056	Zabibu kavu
+900057	Chevda
+900058	Tambi za papo hapo
+900059	Papadi
+900060	Tomato sosi
+900061	Mkate
+900062	Vitunguu
+900063	Viazi
+900064	Nyanya
+900065	Vitunguu saumu
+900066	Tangawizi
+900067	Shampuu
+900068	Mswaki
+900069	Sabuni ya vyombo
+900070	Dawa ya sakafu
+900071	Udi
+900072	Dawa ya mbu
+900073	Kiberiti
+900074	Kafuri
+900075	Tambi za taa
+900076	Semolina ya idli
+900077	Unga wa mahindi laini
+900078	Corn flakes
+900079	Mtama wa bhagar
+900080	Unga wa mchicha
+900081	Dengu nyekundu nzima
+900082	Njegere kijani kavu
+900083	Kulith
+900084	Soya
+900085	Dengu za kukaanga
+900086	Chumvi ya mwamba
+900087	Ukwaju
+900088	Uwatu
+900089	Pilipili kavu
+900090	Mbegu za giligilani
+900091	Mbegu za poppy
+900092	Jani la bay
+900093	Majani makavu ya uwatu
+900094	Bizari ya unga
+900095	Viungo vya pav bhaji
+900096	Viungo vya sambar
+900097	Viungo vya chole
+900098	Viungo vya kuku
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Viungo vya chai
+900102	Mafuta ya haradali
+900103	Mafuta ya ufuta
+900104	Maziwa mgando
+900105	Krimu
+900106	Shrikhand
+900107	Mayai
+900108	Pistachio
+900109	Jozi
+900110	Tende
+900111	Dengu za kuchoma
+900112	Mkate mkavu
+900113	Chipsi
+900114	Pasta
+900115	Jemu
+900116	Asali
+900117	Chokoleti
+900118	Bournvita
+900119	Sharubati
+900120	Soda
+900121	Pilipili mbichi
+900122	Kotmiri
+900123	Majani ya mchuzi
+900124	Spinachi
+900125	Majani ya uwatu
+900126	Limau
+900127	Koliflawa
+900128	Kabichi
+900129	Bamia
+900130	Biringanya
+900131	Pilipili hoho
+900132	Karoti
+900133	Matango
+900134	Kiazisukari
+900135	Njegere
+900136	Maharage mabichi
+900137	Mumunye
+900138	Ndizi
+900139	Tufaha
+900140	Machungwa
+900141	Ndimu tamu
+900142	Komamanga
+900143	Zabibu
+900144	Papai
+900145	Mapera
+900146	Nazi
+900147	Dettol
+900148	Taulo za kike
+900149	Mafuta ya nywele
+900150	Sabuni ya uso
+900151	Poda
+900152	Losheni ya mwili
+900153	Surf Excel
+900154	Sabuni ya maji ya kufulia
+900155	Sponji ya kusugua
+900156	Colin ya vioo
+900157	Mifuko ya taka
+900158	Karatasi ya alumini
+900159	Tishu
+900160	Ubani wa dhoop
+900161	Mafuta ya taa ya ibada
+900162	Betri

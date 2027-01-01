@@ -13,7 +13,7 @@ typedef Language = ({String code, String name, String english, String? near, boo
 Language _indian(String code, String name, String english, [String? near]) => (code: code, name: name, english: english, near: near, indian: true);
 Language _world(String code, String name, String english, [String? near]) => (code: code, name: name, english: english, near: near, indian: false);
 
-/// English, then India's 22 scheduled languages by number of speakers, then the world's.
+/// English, then India's 22 scheduled languages, then the world's, each by number of speakers.
 final languages = <Language>[
   _world('en', 'English', 'English'),
   _indian('hi', 'हिन्दी', 'Hindi'),
@@ -38,6 +38,45 @@ final languages = <Language>[
   _indian('mni', 'ꯃꯤꯇꯩꯂꯣꯟ', 'Manipuri', 'en'),
   _indian('brx', 'बड़ो', 'Bodo', 'hi'),
   _indian('sa', 'संस्कृतम्', 'Sanskrit', 'hi'),
+  _world('zh', '简体中文', 'Chinese (Simplified)'),
+  _world('zh_Hant', '繁體中文', 'Chinese (Traditional)'),
+  _world('es', 'Español', 'Spanish'),
+  _world('ar', 'العربية', 'Arabic'),
+  _world('fr', 'Français', 'French'),
+  _world('pt', 'Português', 'Portuguese'),
+  _world('ru', 'Русский', 'Russian'),
+  _world('id', 'Bahasa Indonesia', 'Indonesian'),
+  _world('de', 'Deutsch', 'German'),
+  _world('ja', '日本語', 'Japanese'),
+  _world('sw', 'Kiswahili', 'Swahili'),
+  _world('vi', 'Tiếng Việt', 'Vietnamese'),
+  _world('tr', 'Türkçe', 'Turkish'),
+  _world('fil', 'Filipino', 'Filipino'),
+  _world('ko', '한국어', 'Korean'),
+  _world('fa', 'فارسی', 'Persian'),
+  _world('it', 'Italiano', 'Italian'),
+  _world('th', 'ไทย', 'Thai'),
+  _world('am', 'አማርኛ', 'Amharic'),
+  _world('ms', 'Bahasa Melayu', 'Malay'),
+  _world('my', 'မြန်မာ', 'Burmese'),
+  _world('pl', 'Polski', 'Polish'),
+  _world('uk', 'Українська', 'Ukrainian'),
+  _world('nl', 'Nederlands', 'Dutch'),
+  _world('ro', 'Română', 'Romanian'),
+  _world('si', 'සිංහල', 'Sinhala'),
+  _world('km', 'ខ្មែរ', 'Khmer'),
+  _world('el', 'Ελληνικά', 'Greek'),
+  _world('hu', 'Magyar', 'Hungarian'),
+  _world('cs', 'Čeština', 'Czech'),
+  _world('sv', 'Svenska', 'Swedish'),
+  _world('he', 'עברית', 'Hebrew'),
+  _world('sr', 'Српски', 'Serbian'),
+  _world('bg', 'Български', 'Bulgarian'),
+  _world('hr', 'Hrvatski', 'Croatian'),
+  _world('da', 'Dansk', 'Danish'),
+  _world('fi', 'Suomi', 'Finnish'),
+  _world('sk', 'Slovenčina', 'Slovak'),
+  _world('nb', 'Norsk bokmål', 'Norwegian'),
 ];
 
 Language languageOf(String code) => languages.firstWhere((language) => language.code == code, orElse: () => languages.first);

@@ -123,12 +123,17 @@ class QuantityStepper extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: onText,
               child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: AnimatedSwitcher(
-                    duration: Motion.quick,
-                    child: Text(text, key: ValueKey(text), maxLines: 1, style: (height > 44 ? Type.name : Type.label).copyWith(color: front, fontWeight: FontWeight.w700)),
-                  ),
+                // Between the buttons of a narrow card there is no room for letters. The amount also stands above them.
+                child: LayoutBuilder(
+                  builder: (context, room) => room.maxWidth < 44
+                      ? Container(width: 1.5, height: height * 0.45, color: front.withValues(alpha: 0.3))
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AnimatedSwitcher(
+                            duration: Motion.quick,
+                            child: Text(text, key: ValueKey(text), maxLines: 1, style: (height > 44 ? Type.name : Type.label).copyWith(color: front, fontWeight: FontWeight.w700)),
+                          ),
+                        ),
                 ),
               ),
             ),

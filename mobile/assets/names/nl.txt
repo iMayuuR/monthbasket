@@ -1,0 +1,194 @@
+1	Rijst
+9	Tarwe
+7	Sorghum
+6	Parelgierst
+12	Rijstvlokken
+11	Dunne rijstvlokken
+15	Griesmeel
+13	Witte bloem
+19	Kikkererwtenmeel
+10	Haver
+900001	Muesli
+2	Toor dal
+3	Moong dal
+4	Moong dal met schil
+900002	Chana dal
+900003	Mungbonen
+900004	Motbonen
+900005	Val-bonen
+900006	Bruine kikkererwten
+900007	Kikkererwten
+900008	Suiker
+17	Zout
+20	Chilipoeder
+30	Kurkuma
+18	Asafoetida
+900009	Komijnzaad
+900010	Mosterdzaad
+900011	Kardemom
+900012	Hele specerijen
+900013	Steranijs
+900014	Picklekruiden
+31	Bakolie
+900015	Kokosolie
+900016	Dalda plantenvet
+21	Ghee
+28	Melk
+24	Melkpoeder
+8	Makhana (lotuszaad)
+16	Pinda's
+32	Koekjes
+5	Khari-bladerdeegkoekjes
+22	Gedroogde kokos
+900017	Mangopickle
+14	Thee
+23	Koffie
+27	Glucose
+29	Alphonso-mango
+26	Medimix-zeep
+900018	Colgate-tandpasta
+900019	Handzeep
+900020	Indica Easy haarverf (zwart)
+25	Vim-afwasblok
+900021	Wheel-waspoeder
+900022	Comfort-wasverzachter
+900023	Waszeep
+900024	Harpic wc-reiniger
+900025	HIT-insectenspray
+900026	Bezem
+900027	Volkorenmeel
+900028	Rijstmeel
+900029	Vingergierst
+900030	Tapiocaparels
+900031	Vermicelli
+900032	Gebroken tarwe
+900033	Rode linzen
+900034	Urad dal
+900035	Black-eyed bonen
+900036	Kidneybonen
+900037	Gedroogde erwten
+900038	Palmsuiker (jaggery)
+900039	Korianderpoeder
+900040	Garam masala
+900041	Zwarte peper
+900042	Kruidnagel
+900043	Kaneel
+900044	Venkelzaad
+900045	Ajwain
+900046	Sesamzaad
+900047	Baksoda
+900048	Arachideolie
+900049	Yoghurt
+900050	Boter
+900051	Paneer
+900052	Kaas
+900053	Gepofte rijst
+900054	Cashewnoten
+900055	Amandelen
+900056	Rozijnen
+900057	Zoute snackmix
+900058	Noedels
+900059	Papadum
+900060	Ketchup
+900061	Brood
+900062	Uien
+900063	Aardappelen
+900064	Tomaten
+900065	Knoflook
+900066	Gember
+900067	Shampoo
+900068	Tandenborstel
+900069	Afwasmiddel
+900070	Vloerreiniger
+900071	Wierook
+900072	Muggenverdrijver
+900073	Lucifers
+900074	Kamfer
+900075	Katoenen lontjes
+900076	Idli-griesmeel
+900077	Maizena
+900078	Cornflakes
+900079	Bhagar-gierst
+900080	Amarantmeel
+900081	Hele linzen
+900082	Gedroogde groene erwten
+900083	Kulith-bonen
+900084	Sojabrokken
+900085	Geroosterde halve kikkererwten
+900086	Steenzout
+900087	Tamarinde
+900088	Fenegriekzaad
+900089	Gedroogde chilipeper
+900090	Korianderzaad
+900091	Maanzaad
+900092	Laurierblad
+900093	Gedroogde fenegriek
+900094	Komijnpoeder
+900095	Pav-bhajikruiden
+900096	Sambarkruiden
+900097	Cholekruiden
+900098	Kipkruiden
+900099	Kitchen King masala
+900100	Chaat masala
+900101	Theekruiden
+900102	Mosterdolie
+900103	Sesamolie
+900104	Karnemelk
+900105	Room
+900106	Shrikhand
+900107	Eieren
+900108	Pistachenoten
+900109	Walnoten
+900110	Dadels
+900111	Geroosterde kikkererwten
+900112	Beschuit
+900113	Chips
+900114	Pasta
+900115	Jam
+900116	Honing
+900117	Chocolade
+900118	Bournvita
+900119	Limonadesiroop
+900120	Frisdrank
+900121	Groene chilipeper
+900122	Verse koriander
+900123	Kerrieblad
+900124	Spinazie
+900125	Fenegriekblad
+900126	Citroenen
+900127	Bloemkool
+900128	Witte kool
+900129	Okra
+900130	Aubergine
+900131	Paprika
+900132	Wortels
+900133	Komkommer
+900134	Rode biet
+900135	Doperwten
+900136	Sperziebonen
+900137	Flespompoen
+900138	Bananen
+900139	Appels
+900140	Sinaasappels
+900141	Zoete limoen
+900142	Granaatappel
+900143	Druiven
+900144	Papaja
+900145	Guave
+900146	Kokosnoot
+900147	Dettol
+900148	Maandverband
+900149	Haarolie
+900150	Gezichtsreiniger
+900151	Talkpoeder
+900152	Bodylotion
+900153	Surf Excel
+900154	Vloeibaar wasmiddel
+900155	Schuurspons
+900156	Colin-glasreiniger
+900157	Vuilniszakken
+900158	Aluminiumfolie
+900159	Tissues
+900160	Dhoop-wierook
+900161	Lampolie
+900162	Batterijen
