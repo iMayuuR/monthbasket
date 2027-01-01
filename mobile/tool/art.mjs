@@ -234,20 +234,17 @@ const FACES = [
   "man-medium-dark", "man-bald-medium", "cat-face", "dog-face", "panda", "lion", "tiger-face", "owl", "parrot", "rabbit-face",
 ];
 
-/** The brand's basket and the two roles, drawn as in the web app's Logo.tsx and RoleAvatar.tsx. */
+/** The two roles, drawn as in the web app's RoleAvatar.tsx. */
 const INK = "#1c1712";
 const smile = (y) => `<circle cx="80" cy="${y}" r="7.5" fill="${INK}"/><circle cx="120" cy="${y}" r="7.5" fill="${INK}"/>` +
   `<path d="M82 ${y + 17}q18 17 36 0" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>`;
-const BRAND = {
-  "basket-handle": [512, `<path d="M152 214 216 106M360 214 296 106" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>`],
-  "basket-front": [512, `<rect x="68" y="188" width="376" height="66" rx="24" fill="#fff"/><path d="M98 274h316l-29 122a42 42 0 0 1-41 32H168a42 42 0 0 1-41-32Z" fill="#fff"/>`],
-  tick: [512, `<path d="m196 346 42 42 80-82" fill="none" stroke="#f77e2d" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>`],
-  maker: [200, `<rect x="48" y="42" width="104" height="126" rx="14" fill="#fff"/><path d="M74 32v20M100 32v20M126 32v20" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>${smile(84)}` +
+const ROLES = {
+  maker: `<rect x="48" y="42" width="104" height="126" rx="14" fill="#fff"/><path d="M74 32v20M100 32v20M126 32v20" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>${smile(84)}` +
     `<path d="M66 130h48M66 148h32" stroke="#f77e2d" stroke-width="8" stroke-linecap="round"/><g transform="rotate(38 146 132)"><path d="M136 86h20v70l-10 18-10-18Z" fill="#ffd45c"/>` +
-    `<path d="M136 86h20v14h-20Z" fill="#ff8fa0"/><path d="m142.500 167.700 3.500 6.300 3.500-6.300Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`],
-  shopper: [200, `<path d="M66 92 52 44l18 8 8-20 12 20 16-10-6 50Z" fill="#7ed492"/><circle cx="126" cy="74" r="24" fill="#ff7a5c"/>` +
+    `<path d="M136 86h20v14h-20Z" fill="#ff8fa0"/><path d="m142.500 167.700 3.500 6.300 3.500-6.300Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`,
+  shopper: `<path d="M66 92 52 44l18 8 8-20 12 20 16-10-6 50Z" fill="#7ed492"/><circle cx="126" cy="74" r="24" fill="#ff7a5c"/>` +
     `<path d="M126 52q2-12 12-15" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><rect x="30" y="82" width="140" height="24" rx="10" fill="#fff"/>` +
-    `<path d="M42 112h116l-11 46a16 16 0 0 1-16 12H69a16 16 0 0 1-16-12Z" fill="#fff"/>${smile(130)}`],
+    `<path d="M42 112h116l-11 46a16 16 0 0 1-16 12H69a16 16 0 0 1-16-12Z" fill="#fff"/>${smile(130)}`,
 };
 
 const root = join(dirname(import.meta.filename), "..");
@@ -266,7 +263,7 @@ export function drawAll(iconFolder) {
   for (const [key, art] of Object.entries(ART)) draw(key, art);
   for (const [category, art] of Object.entries(CATEGORY_ART)) draw(`category-${category.toLowerCase().replace(" ", "-")}`, art);
   FACES.forEach((face, i) => draw(`face-${i}`, face));
-  for (const [name, [size, body]] of Object.entries(BRAND)) draw(name, () => body, size);
+  for (const [name, body] of Object.entries(ROLES)) draw(name, () => body, 200);
   return readdirSync(out).map((file) => file.slice(0, -4));
 }
 

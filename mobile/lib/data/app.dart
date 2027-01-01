@@ -30,6 +30,9 @@ enum Phase {
 
 enum SyncStatus { idle, working, offline, failed }
 
+/// The money of the country that this phone is set to. The app sets it when it starts.
+String phoneCurrency = 'INR';
+
 class AppState {
   const AppState({
     required this.phase,
@@ -42,6 +45,7 @@ class AppState {
     this.status = SyncStatus.idle,
     this.unsent = false,
     this.shopping = const {},
+    this.ownCurrency = 'INR',
   });
 
   final Phase phase;
@@ -63,11 +67,14 @@ class AppState {
   /// The people who are in the shop right now.
   final Set<String> shopping;
 
+  /// For a list without a family, and for the family that this phone may start.
+  final String ownCurrency;
+
   Member? get myself => members.where((member) => member.id == me).firstOrNull;
   bool get isOwner => phase == Phase.local || (myself?.owner ?? false);
   Member? member(String? id) => members.where((member) => member.id == id).firstOrNull;
   bool get hasAi => keys.containsKey('ai') || freeAi > 0;
-  String get currency => family?.currency ?? 'INR';
+  String get currency => family?.currency ?? ownCurrency;
 }
 
 final appProvider = NotifierProvider<App, AppState>(App.new);
@@ -145,6 +152,7 @@ class App extends Notifier<AppState> {
       status: _status,
       unsent: _hasAccount && (_sending.isNotEmpty || _pending.isNotEmpty),
       shopping: _shopping,
+      ownCurrency: _store.values['currency'] as String? ?? phoneCurrency,
     );
   }
 
@@ -296,8 +304,11 @@ class App extends Notifier<AppState> {
   }
 
   /// [keepList] brings along what was written on this phone before.
-  Future<void> startFamily({required String family, required String name, required int avatar}) =>
-      _enter('start', 'start_family', {'family_name': family}, {'family': family}, name, avatar, keepList: true);
+  Future<void> startFamily({required String family, required String name, required int avatar}) async {
+    final currency = state.ownCurrency;
+    await _enter('start', 'start_family', {'family_name': family}, {'family': family}, name, avatar, keepList: true);
+    if (state.family case final started? when started.currency != currency) await editFamily({'currency': currency});
+  }
 
   Future<void> joinFamily({required String code, required String name, required int avatar, bool keepList = false}) =>
       _enter('join', 'enter_family', {'code': code}, {'code': code}, name, avatar, keepList: keepList);
@@ -369,6 +380,12 @@ class App extends Notifier<AppState> {
   Future<void> editFamily(Json fields) async {
     await _backend!.update('families', 'id', state.family!.id, fields);
     await sync();
+  }
+
+  Future<void> setCurrency(String currency) async {
+    if (state.family != null) return editFamily({'currency': currency});
+    _store.save({'currency': currency});
+    state = _state();
   }
 
   Future<void> editMe({String? name, int? avatar}) async {

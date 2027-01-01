@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   app_links: ^7.2.2
+  cupertino_ui: ^1.1.8
   file_picker: ^13.6.3
   flutter:
     sdk: flutter
@@ -46,6 +47,7 @@ flutter:
       transformers:
         - package: vector_graphics_compiler
     - assets/licences/
+    - assets/names/
   # Anek, one family of letters for every Indian script. The other scripts use the phone's own letters.
   fonts:
     - family: AnekLatin

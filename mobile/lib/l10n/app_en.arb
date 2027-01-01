@@ -353,5 +353,44 @@
   "errorEmailCode": "That code does not work. Ask for a new one.",
   "errorMicrophone": "Allow the microphone in your phone’s settings.",
   "errorNothingFound": "Nothing found. Try again.",
-  "newVersion": "A new version is ready"
+  "newVersion": "A new version is ready",
+  "keepMyList": "Bring the list on this phone along",
+  "alsoNames": "Also show items in",
+  "none": "None",
+  "priceFor": "Price for {quantity}",
+  "@priceFor": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "perUnit": "{price} per {unit}",
+  "@perUnit": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTooBig": "That is too much at once. Try fewer photos.",
+  "inCart": "In the cart",
+  "asExpected": "Exactly as expected",
+  "addLine": "Add a line",
+  "paidFor": "What you paid",
+  "wentUp": "Went up",
+  "wentDown": "Went down",
+  "yourPicture": "Your name and picture",
+  "version": "Version {number}",
+  "@version": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "pincodeHelp": "Used only to find prices for your area."
 }

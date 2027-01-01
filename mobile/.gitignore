@@ -49,3 +49,6 @@ app.*.map.json
 
 # Written by `flutter gen-l10n`
 /lib/l10n/strings*.dart
+
+# Where the server is, and the key that signs releases
+/server.json

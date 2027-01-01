@@ -54,6 +54,9 @@ class Tokens extends ThemeExtension<Tokens> {
     estimate: Color(0xFF7C5CD6),
   );
 
+  /// The accent as bars in a chart, where bright orange would drown out the other series.
+  Color get paidBar => accent == dark.accent ? const Color(0xFFE9711F) : accent;
+
   /// The Shopper's screens are purple, so nobody wonders whose screen is open.
   Tokens get shopper => this == dark
       ? copyWith(accent: const Color(0xFFA093FF), accentInk: const Color(0xFF140B33), accentSoft: const Color(0xFF211B42), estimate: const Color(0xFFF77E2D))

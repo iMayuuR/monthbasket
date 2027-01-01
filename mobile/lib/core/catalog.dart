@@ -1,5 +1,6 @@
 import 'catalog_data.dart';
 import 'price_book.dart';
+import 'quantity.dart';
 
 const categories = [
   'Grains', 'Pulses', 'Spices', 'Oils', 'Dairy', 'Snacks', 'Beverages', //
@@ -145,11 +146,27 @@ String usualQuantity(CatalogItem item, List<String> recent) {
   return item.quantity.isEmpty ? '1 piece' : item.quantity;
 }
 
-List<String> quantityOptions(CatalogItem item, List<String> recent) => {
-      ...recent.take(4),
-      if (!item.quantity.contains('गोण') && item.quantity.isNotEmpty) item.quantity,
-      ...item.quantities,
-      ...?_amounts[item.category],
-      if (!_amounts.containsKey(item.category)) ..._otherAmounts,
-      if (item.quantity.contains('गोण') || recent.any((quantity) => quantity.contains('गोण'))) ..._sacks,
-    }.take(10).toList();
+/// Up to ten amounts to pick from: the family's own first choice, sorted from small to large.
+List<String> quantityOptions(CatalogItem item, List<String> recent) {
+  final picked = {
+    ...recent.take(4),
+    if (!item.quantity.contains('गोण') && item.quantity.isNotEmpty) item.quantity,
+    ...item.quantities,
+    ...?_amounts[item.category],
+    if (!_amounts.containsKey(item.category)) ..._otherAmounts,
+    if (item.quantity.contains('गोण') || recent.any((quantity) => quantity.contains('गोण'))) ..._sacks,
+  }.take(10).indexed.toList();
+  (int, double) size(String text) {
+    final read = readQuantity(text);
+    if (read == null) return (9, 0);
+    // Packs come after weights, so that "1 piece" does not stand between 500 gm and 1 kg.
+    final order = switch (read.unit) { PriceUnit.kg || PriceUnit.litre => 0, PriceUnit.piece => 1, PriceUnit.sack => 2 };
+    return (order, read.amount);
+  }
+
+  picked.sort((a, b) {
+    final (x, y) = (size(a.$2), size(b.$2));
+    return x.$1 != y.$1 ? x.$1 - y.$1 : (x.$2 != y.$2 ? x.$2.compareTo(y.$2) : a.$1 - b.$1);
+  });
+  return [for (final (_, text) in picked) text];
+}

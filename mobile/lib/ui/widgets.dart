@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vector_graphics/vector_graphics.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart';
 
 import 'theme.dart';
 
@@ -217,17 +217,21 @@ String categoryArt(String category) => 'category-${category.toLowerCase().replac
 
 /// A drawing from assets/art.
 class Art extends StatelessWidget {
-  const Art(this.name, {super.key, required this.size});
+  const Art(this.name, {super.key, required this.size, this.moving = false});
 
   final String name;
   final double size;
 
+  /// Turned or grown pictures are drawn anew each time. Others are kept as an image, which is cheaper in a list.
+  final bool moving;
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: size,
-        child: VectorGraphic(
+        child: createCompatVectorGraphic(
           loader: AssetBytesLoader('assets/art/$name.svg'),
           excludeFromSemantics: true,
+          strategy: moving ? RenderingStrategy.picture : RenderingStrategy.raster,
           errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
       );
