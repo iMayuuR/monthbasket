@@ -3,6 +3,7 @@ import { priceKey } from "@/lib/pricing/price-book";
 import type { BillLine } from "@/lib/pricing/bills";
 import type { MonthlyItem } from "@/types";
 import { getUserKey } from "./ai";
+import { authHeaders } from "@/lib/supabase";
 
 /** Vercel refuses requests over 4.5 MB, and base64 adds a third. */
 const MAX_TOTAL_BYTES = 3.2 * 1024 * 1024;
@@ -128,7 +129,7 @@ export async function scanBill(files: Blob[], items: MonthlyItem[]): Promise<Sca
   try {
     response = await fetch("/api/bill-scan", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey() },
+      headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey(), ...(await authHeaders()) },
       body: JSON.stringify({
         files: await Promise.all(files.map(async (file) => ({ mimeType: file.type, base64: await readBase64(file) }))),
         items: items.map(({ marathiName, name, quantity }) => ({ marathiName, name, quantity })),

@@ -1,17 +1,5 @@
 import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
-test("the password screen does not show the password", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("body")).not.toContainText("test-password");
-  await page.getByLabel("Family password").fill("wrong");
-  await page.getByRole("button", { name: "Open list" }).click();
-  await expect(page.getByText("That password is not right")).toBeVisible();
-  await page.getByLabel("Family password").fill("test-password");
-  await page.getByRole("button", { name: "Open list" }).click();
-  await page.getByRole("button", { name: "List Maker" }).click();
-  await expect(page.getByTestId("empty-list")).toBeVisible();
-});
-
 test("theme button changes the page and is remembered", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await openApp(page);
@@ -298,6 +286,10 @@ test.describe("AI", () => {
   });
 
   test("a failure is explained and changes nothing", async ({ page }) => {
+    // The server's answer when it has no AI key. The server itself is only reached by signed-in family members.
+    await page.route("**/api/ai", (route) =>
+      route.fulfill({ status: 401, json: { error: "Add a Gemini API key in Settings to use AI." } })
+    );
     await openApp(page);
     await openCatalog(page);
     await page.getByTestId("add-custom-item").click();

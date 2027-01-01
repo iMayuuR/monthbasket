@@ -4,6 +4,7 @@ import { MarketBasis, PRICE_BATCH, marketBasis, marketKey, marketPrice } from "@
 import { priceKey } from "@/lib/pricing/price-book";
 import { PriceUnit, readQuantity } from "@/lib/pricing/quantity";
 import { getUserKey } from "./ai";
+import { authHeaders } from "@/lib/supabase";
 
 export interface PriceChange {
   item: GroceryItem;
@@ -114,7 +115,7 @@ export async function checkPrices(
       try {
         const response = await fetch("/api/price-check", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey() },
+          headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey(), ...(await authHeaders()) },
           body: JSON.stringify({
             items: batch.map(({ item, basis, price }) => ({
               englishName: item.englishName, marathiName: item.marathiName, basis, price,

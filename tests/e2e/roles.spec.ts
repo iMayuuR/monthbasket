@@ -1,4 +1,4 @@
-import { cards, entries, expect, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
+import { cards, entries, expect, ME, openApp, openCatalog, row, switchRole, test, thisMonth } from "../fixtures";
 
 const list = {
   "grocery-monthly-lists": {
@@ -11,10 +11,12 @@ const list = {
   },
 };
 
-test("the role is asked once after login, remembered, and forgotten when the app is locked", async ({ page }) => {
+test("the role is asked once after login, remembered, and forgotten on sign out", async ({ page, cloud }) => {
+  cloud.addMember();
   const login = async () => {
-    await page.getByLabel("Family password").fill("test-password");
-    await page.getByRole("button", { name: "Open list" }).click();
+    await page.getByLabel("Email").fill(ME.email);
+    await page.getByLabel("Password", { exact: true }).fill("secret-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByTestId("role-screen")).toBeVisible();
   };
   await page.goto("/");
@@ -26,7 +28,7 @@ test("the role is asked once after login, remembered, and forgotten when the app
   await expect(page.getByTestId("shopper-view")).toBeVisible();
 
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "Lock the app" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
   await login();
 });
 

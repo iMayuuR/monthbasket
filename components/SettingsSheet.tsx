@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Check, Copy, Crown, LogOut, RefreshCw, Share2, Sparkles, Users } from "lucide-react";
 import { SyncStatus } from "@/hooks/useCloudSync";
-import { useAuth } from "@/hooks/useAuth";
+import { Member, useAuth } from "@/hooks/useAuth";
 import { getUserKey, hasServerKey, saveUserKey } from "@/services/ai";
 import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
@@ -33,7 +33,7 @@ export default function SettingsSheet({
   pricesUpdated,
   onUpdatePrices,
 }: SettingsSheetProps) {
-  const { logout } = useAuth();
+  const { status, family, email, signOut, loadMembers, newInviteCode } = useAuth();
   const [key, setKey] = useState("");
   const [saved, setSaved] = useState(false);
   const [serverKey, setServerKey] = useState<boolean>();
@@ -118,9 +118,139 @@ export default function SettingsSheet({
         )}
       </section>
 
-      <Button className="mt-8 w-full" onClick={logout}>
-        Lock the app
-      </Button>
+      {status === "ready" && family && (
+        <FamilySection
+          familyName={family.name}
+          code={family.inviteCode}
+          owner={family.role === "owner"}
+          email={email}
+          loadMembers={loadMembers}
+          newInviteCode={newInviteCode}
+        />
+      )}
+
+      {status !== "local" && (
+        <Button className="mt-8 w-full" onClick={signOut}>
+          <LogOut className="h-5 w-5" /> Sign out
+        </Button>
+      )}
     </Sheet>
+  );
+}
+
+const spaced = (code: string) => `${code.slice(0, 4)} ${code.slice(4)}`;
+
+function FamilySection({
+  familyName,
+  code,
+  owner,
+  email,
+  loadMembers,
+  newInviteCode,
+}: {
+  familyName: string;
+  code?: string;
+  owner: boolean;
+  email?: string;
+  loadMembers: () => Promise<Member[]>;
+  newInviteCode: () => Promise<string>;
+}) {
+  const [members, setMembers] = useState<Member[]>();
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    loadMembers()
+      .then(setMembers)
+      .catch(() => setMembers([]));
+  }, [loadMembers]);
+
+  const message = code
+    ? `Join our MonthBasket family list: open ${window.location.origin}, create an account, and enter the family code ${spaced(code)}`
+    : "";
+
+  const copy = async () => {
+    if (!code) return;
+    await navigator.clipboard?.writeText(code).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const share = async () => {
+    if (navigator.share) await navigator.share({ title: "MonthBasket", text: message }).catch(() => {});
+    else copy();
+  };
+
+  const rotate = async () => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await newInviteCode();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="mt-7" data-testid="family-settings">
+      <h3 className="mb-1 text-lg font-bold">Family</h3>
+      <p className="text-muted">
+        <b className="text-ink">{familyName}</b>. Only people in this family can see and change the list.
+      </p>
+
+      {code && (
+        <div className="mt-3 rounded-2xl border border-line bg-surface p-4">
+          <p className="text-sm font-semibold text-muted">Family code</p>
+          <div className="mt-1 flex items-center gap-2">
+            <span data-testid="family-code" className="flex-1 font-mono text-2xl font-bold tracking-[0.2em]">
+              {spaced(code)}
+            </span>
+            <Button size="icon" variant="ghost" aria-label={copied ? "Copied" : "Copy code"} onClick={copy}>
+              {copied ? <Check className="h-5 w-5 text-accent" /> : <Copy className="h-5 w-5" />}
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Share invite" onClick={share}>
+              <Share2 className="h-5 w-5" />
+            </Button>
+          </div>
+          <p className="mt-1 text-sm text-muted">Share it only with family. They enter it after creating an account.</p>
+          {owner && (
+            <Button size="sm" variant="ghost" className="-ml-3 mt-2" onClick={rotate} disabled={busy}>
+              <RefreshCw className={busy ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Make a new code
+            </Button>
+          )}
+          {error && <p className="mt-1 text-danger">{error}</p>}
+        </div>
+      )}
+
+      {members && members.length > 0 && (
+        <ul className="mt-3 divide-y divide-line rounded-2xl border border-line" aria-label="Family members">
+          {members.map((member) => (
+            <li key={member.userId} className="flex items-center gap-3 px-4 py-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft font-bold text-accent">
+                {member.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="flex-1 font-semibold">
+                {member.name}
+                {member.you && <span className="font-normal text-muted"> (you)</span>}
+              </span>
+              {member.role === "owner" && (
+                <span className="flex items-center gap-1 text-sm text-muted">
+                  <Crown className="h-4 w-4" /> Owner
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {members?.length === 0 && (
+        <p className="mt-3 flex items-center gap-2 text-muted">
+          <Users className="h-5 w-5" /> Members show here when you are online.
+        </p>
+      )}
+      {email && <p className="mt-3 text-sm text-muted">Signed in as {email}.</p>}
+    </section>
   );
 }

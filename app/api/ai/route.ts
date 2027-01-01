@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireFamilyMember } from "@/lib/server/family";
 import { AiError, generateJson, hasServerAi } from "@/lib/server/ai";
 import { CATEGORIES } from "@/lib/categories";
 
@@ -49,6 +50,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const userKey = request.headers.get("x-gemini-key");
   try {
+    await requireFamilyMember(request);
     const body = await request.json().catch(() => ({}));
 
     if (body.action === "describe") {

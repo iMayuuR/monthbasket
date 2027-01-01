@@ -11,10 +11,17 @@ import { ItemPriceMap } from "./useItemPrices";
  * a failed read must never look like an empty cloud, or the next write would erase data.
  */
 
-const USER_ID = "default_user";
+/** Rows are kept under the family's id, in the column that is still called user_id. */
+let USER_ID = "";
+
+/** Call before any read or write. Every request after this one uses this family's rows. */
+export function setFamilyRows(familyId: string) {
+  USER_ID = familyId;
+}
 
 function client() {
   if (!supabase) throw new Error("Cloud sync is not set up");
+  if (!USER_ID) throw new Error("Sign in to sync");
   return supabase;
 }
 
@@ -145,7 +152,7 @@ export async function saveBills(changed: BillMap, removed: string[]) {
 export function subscribeToChanges(onChange: () => void): () => void {
   if (!supabase) return () => {};
   const db = supabase;
-  const channel = db.channel("monthbasket");
+  const channel = db.channel(`monthbasket-${USER_ID}`);
   for (const table of ["months", "prices", "catalog", "bills"]) {
     channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
   }

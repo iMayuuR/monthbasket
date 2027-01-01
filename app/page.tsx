@@ -10,6 +10,7 @@ import { useCloudSync } from "@/hooks/useCloudSync";
 import { useItemPrices } from "@/hooks/useItemPrices";
 import { useMonthlyLists } from "@/hooks/useMonthlyLists";
 import { Role, useRole } from "@/hooks/useRole";
+import { setFamilyRows } from "@/hooks/useDataSync";
 import { useToday } from "@/hooks/useToday";
 import { listMonthKey, monthKey, monthLabel } from "@/lib/months";
 import { Bill, PriceContext, estimateItem, monthCosts, typedKey } from "@/lib/pricing/bills";
@@ -24,6 +25,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import GroceryCatalog from "@/components/GroceryCatalog";
 import Header from "@/components/Header";
 import ItemSheet from "@/components/ItemSheet";
+import FamilyScreen, { UnreachableScreen } from "@/components/FamilyScreen";
 import LoginScreen from "@/components/LoginScreen";
 import { Logo } from "@/components/Logo";
 import MonthlyList from "@/components/MonthlyList";
@@ -38,25 +40,28 @@ import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 
 export default function HomePage() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { status, family } = useAuth();
   const [role, setRole, roleLoaded] = useRole();
   const [switching, setSwitching] = useState(false);
+  const open = status === "ready" || status === "local";
 
-  // Locking the app also forgets the role, so the next person chooses again.
+  // Signing out also forgets the role, so the next person chooses again.
   useEffect(() => {
-    if (isLoading || isAuthenticated) return;
+    if (status === "loading" || open) return;
     setRole(null);
     setSwitching(false);
-  }, [isLoading, isAuthenticated, setRole]);
+  }, [status, open, setRole]);
 
-  if (isLoading || !roleLoaded) {
+  if (status === "loading" || !roleLoaded) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center">
         <Logo className="h-24 w-24" />
       </div>
     );
   }
-  if (!isAuthenticated) return <LoginScreen />;
+  if (status === "signed-out") return <LoginScreen />;
+  if (status === "no-family") return <FamilyScreen />;
+  if (status === "unreachable") return <UnreachableScreen />;
   return (
     <>
       {(!role || switching) && (
@@ -68,8 +73,17 @@ export default function HomePage() {
           }}
         />
       )}
-      {/* Stays mounted while switching, so a sync that is running can finish. */}
-      {role && <Basket role={role} hidden={switching} onSwitchRole={() => setSwitching(true)} />}
+      {/* Stays mounted while switching, so a sync that is running can finish. Keyed by family,
+          so nothing from one family's lists carries over to another's. */}
+      {role && (
+        <Basket
+          key={family?.id ?? "device"}
+          familyId={family?.id}
+          role={role}
+          hidden={switching}
+          onSwitchRole={() => setSwitching(true)}
+        />
+      )}
     </>
   );
 }
@@ -77,12 +91,15 @@ export default function HomePage() {
 const newId = () => Date.now() + Math.random();
 
 interface BasketProps {
+  /** Whose rows to sync. Without one the list stays on this device. */
+  familyId?: string;
   role: Role;
   hidden: boolean;
   onSwitchRole: () => void;
 }
 
-function Basket({ role, hidden, onSwitchRole }: BasketProps) {
+function Basket({ familyId, role, hidden, onSwitchRole }: BasketProps) {
+  if (familyId) setFamilyRows(familyId);
   const shopping = role === "shopper";
   // The month someone picked, or null to follow the calendar. Both roles share it.
   const [chosenMonth, setMonth] = useState<string | null>(null);

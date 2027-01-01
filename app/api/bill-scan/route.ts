@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireFamilyMember } from "@/lib/server/family";
 import { AiError, generateJson } from "@/lib/server/ai";
 
 // Reading a long bill takes well over the default limit.
@@ -53,6 +54,7 @@ const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim(
 
 export async function POST(request: NextRequest) {
   try {
+    await requireFamilyMember(request);
     const body = await request.json().catch(() => null);
     const files = Array.isArray(body?.files) ? body.files : [];
     const valid = files.every((file: any) => FILE_TYPES.includes(file?.mimeType) && typeof file?.base64 === "string");

@@ -2,11 +2,13 @@
  * Bill photos, kept in IndexedDB because a few would fill localStorage.
  * They stay on this device.
  */
+
+export const BILL_PHOTOS_DB = "monthbasket-bill-images";
 const STORE = "bills";
 
 function openStore(mode: IDBTransactionMode): Promise<IDBObjectStore> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("monthbasket-bill-images", 1);
+    const request = indexedDB.open(BILL_PHOTOS_DB, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
     request.onsuccess = () => {
       const transaction = request.result.transaction(STORE, mode);

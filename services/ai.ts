@@ -1,6 +1,7 @@
 import { GroceryItem } from "@/types";
 import { CATEGORIES } from "@/lib/categories";
 import { sameItem } from "@/lib/grocery-data";
+import { authHeaders } from "@/lib/supabase";
 
 const KEY = "gemini_api_key";
 
@@ -24,7 +25,7 @@ export async function hasServerKey(): Promise<boolean> {
 async function ask(body: object): Promise<any> {
   const response = await fetch("/api/ai", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey() },
+    headers: { "Content-Type": "application/json", "x-gemini-key": getUserKey(), ...(await authHeaders()) },
     body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => null);

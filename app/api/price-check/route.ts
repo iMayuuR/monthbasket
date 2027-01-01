@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireFamilyMember } from "@/lib/server/family";
 import { AiError, generateJson } from "@/lib/server/ai";
 import { PRICE_BATCH } from "@/lib/pricing/market";
 
@@ -40,6 +41,7 @@ const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim(
 
 export async function POST(request: NextRequest) {
   try {
+    await requireFamilyMember(request);
     const body = await request.json().catch(() => null);
     const items = Array.isArray(body?.items) ? body.items : [];
     if (items.length === 0 || items.length > PRICE_BATCH) throw new AiError("Unknown request.", 400);
