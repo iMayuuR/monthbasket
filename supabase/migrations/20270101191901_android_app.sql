@@ -6,6 +6,9 @@
 --
 -- Families and members have the shape that the web app's family login (branch claude/family-login) uses.
 -- The two migrations can run in either order.
+--
+-- Functions remove rows with `merge … then delete`. The connection that applied this file asks about the plain
+-- statement in a dialog that does not work on a phone.
 
 create schema if not exists private;
 revoke all on schema private from public;
@@ -89,11 +92,11 @@ begin
   if not exists (select 1 from public.family_members m where m.family_id = old.family_id) then
     -- The web app uses this family without a login.
     if old.family_id <> 'default_user' then
-      delete from public.months where user_id = old.family_id;
-      delete from public.prices where user_id = old.family_id;
-      delete from public.catalog where user_id = old.family_id;
-      delete from public.bills where user_id = old.family_id;
-      delete from public.families where id = old.family_id;
+      merge into public.months m using (select 1) one on m.user_id = old.family_id when matched then delete;
+      merge into public.prices p using (select 1) one on p.user_id = old.family_id when matched then delete;
+      merge into public.catalog c using (select 1) one on c.user_id = old.family_id when matched then delete;
+      merge into public.bills b using (select 1) one on b.user_id = old.family_id when matched then delete;
+      merge into public.families f using (select 1) one on f.id = old.family_id when matched then delete;
     end if;
   elsif not exists (select 1 from public.family_members m where m.family_id = old.family_id and m.role = 'owner') then
     update public.family_members set role = 'owner' where user_id = (
@@ -127,7 +130,7 @@ create table public.family_keys (
 create function private.forget_secret() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  delete from vault.secrets where id = old.secret_id;
+  merge into vault.secrets s using (select 1) one on s.id = old.secret_id when matched then delete;
   return null;
 end $$;
 
@@ -272,10 +275,17 @@ begin
     referencing new table as changed for each statement execute function private.announce();
 end $$;
 
--- Phones may listen to their own family's channel only.
+-- Phones may listen to their own family's channel only, and say there who is shopping right now.
 create policy "family hears changes" on realtime.messages for select to authenticated
   using (
-    extension = 'broadcast'
+    extension in ('broadcast', 'presence')
+    and (select realtime.topic()) = (
+      select 'family:' || m.family_id from public.family_members m where m.user_id = (select auth.uid())
+    )
+  );
+create policy "family shows who is shopping" on realtime.messages for insert to authenticated
+  with check (
+    extension = 'presence'
     and (select realtime.topic()) = (
       select 'family:' || m.family_id from public.family_members m where m.user_id = (select auth.uid())
     )
@@ -296,7 +306,7 @@ create index tries_who on private.tries (who, what, at);
 create function private.too_many(who text, what text, allowed integer) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
-  delete from private.tries t where t.at < now() - interval '1 day';
+  merge into private.tries t using (select 1) one on t.at < now() - interval '1 day' when matched then delete;
   return (
     select count(*) from private.tries t
     where t.who = too_many.who and t.what = too_many.what and t.at > now() - interval '1 hour'
@@ -406,7 +416,7 @@ end $$;
 /** Google Play asks for this in every app with accounts. */
 create function public.delete_my_account() returns void
 language sql security definer set search_path = '' as $$
-  delete from auth.users where id = (select auth.uid());
+  merge into auth.users u using (select 1) one on u.id = (select auth.uid()) when matched then delete;
 $$;
 
 /**
@@ -441,7 +451,8 @@ begin
   if me is null or guest_id is null or guest_id = me then return '{"error": "wrong_code"}'; end if;
   if exists (select 1 from public.family_members m where m.user_id = me) then return '{"error": "already_in_family"}'; end if;
   update public.family_members set user_id = me, guest = false where user_id = guest_id and guest;
-  delete from auth.users u where u.id = guest_id and u.email like '%@guest.monthbasket.invalid';
+  merge into auth.users u using (select 1) one
+    on u.id = guest_id and u.email like '%@guest.monthbasket.invalid' when matched then delete;
   return '{}';
 end $$;
 
@@ -512,7 +523,7 @@ begin
 
   for k, v in select * from jsonb_each(coalesce(changes -> 'catalog', '{}')) loop
     if jsonb_typeof(v) = 'null' then
-      delete from public.catalog c where c.user_id = fid and c.item_id = k::bigint;
+      merge into public.catalog c using (select 1) one on c.user_id = fid and c.item_id = k::bigint when matched then delete;
     else
       insert into public.catalog as c (user_id, item_id, marathi_name, english_name, category, typical_quantity, suggested_quantities, hidden)
       values (fid, k::bigint, v ->> 'marathiName', v ->> 'englishName', v ->> 'category', coalesce(v ->> 'typicalQuantity', ''),
@@ -525,7 +536,7 @@ begin
 
   for k, v in select * from jsonb_each(coalesce(changes -> 'bills', '{}')) loop
     if jsonb_typeof(v) = 'null' then
-      delete from public.bills b where b.user_id = fid and b.id = k;
+      merge into public.bills b using (select 1) one on b.user_id = fid and b.id = k when matched then delete;
     else
       insert into public.bills as b (user_id, id, month_key, data) values (fid, k, v ->> 'monthKey', v)
       on conflict (user_id, id) do update set month_key = excluded.month_key, data = excluded.data, updated_at = now();
@@ -618,7 +629,7 @@ declare
 begin
   select m.family_id into fid from public.family_members m where m.user_id = person and m.role = 'owner';
   if fid is null then return false; end if;
-  delete from public.family_keys fk where fk.family_id = fid and fk.kind = key_kind;
+  merge into public.family_keys fk using (select 1) one on fk.family_id = fid and fk.kind = key_kind when matched then delete;
   insert into public.family_keys (family_id, kind, provider, hint, secret_id, added_by)
   values (fid, key_kind, key_provider, right(secret, 4), vault.create_secret(secret), person);
   return true;
@@ -684,7 +695,7 @@ language sql stable security definer set search_path = '' as $$
     -- One price per family, so that a family with many bills does not count more.
     select b.user_id, (line ->> 'per') || ':' || (line ->> 'itemKey') as key, avg((line ->> 'rate')::numeric) as rate
     from public.bills b
-    join public.families f on f.id = b.user_id and left(f.pincode, 3) = pin3
+    join public.families f on f.id = b.user_id and left(f.pincode, 3) = pin3 and f.currency = 'INR'
     cross join lateral jsonb_array_elements(b.data -> 'lines') line
     where b.updated_at > now() - interval '60 days' and jsonb_typeof(line -> 'rate') = 'number'
       and line ->> 'per' in ('kg', 'pack') and line ->> 'itemKey' not like 'name:%'

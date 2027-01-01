@@ -83,7 +83,8 @@ export async function startStandIns() {
       : { choices: [{ message: { content: "```json\n" + answer + "\n```" } }] });
   });
   await new Promise((resolve) => server.listen(PORT, "0.0.0.0", resolve));
-  return { calls, close: () => server.close() };
+  // The function keeps its connections open, and the tests would wait for them.
+  return { calls, close: () => { server.close(); server.closeAllConnections(); } };
 }
 
 if (process.argv[1] === import.meta.filename) {

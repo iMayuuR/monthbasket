@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { createClient } from "@supabase/supabase-js";
+import { AREAS } from "../functions/app/areas.ts";
 import { startStandIns } from "./stand-ins.mjs";
 
 /** Runs against the local copy of Supabase (see ../README.md). Never against the live one. */
@@ -59,11 +60,14 @@ test("the web app without login works as before, and reaches only its own family
     assert.ok(rows.every((row) => row.user_id === "default_user"), table);
   }
   const month = { user_id: "default_user", month_key: "2031-01", items: JSON.stringify([entry(5)]), budget: null };
-  const upsert = { headers: { Prefer: "resolution=merge-duplicates" } };
-  assert.equal((await call("/rest/v1/months?on_conflict=user_id,month_key", { body: [month], ...upsert })).status, 201);
-  assert.equal((await call("/rest/v1/prices?on_conflict=user_id", { body: { user_id: "default_user", prices: "{}" }, ...upsert })).status, 201);
-  assert.equal((await call("/rest/v1/bills?on_conflict=user_id,id", { body: [{ user_id: "default_user", id: "b1", month_key: "2031-01", data: {} }], ...upsert })).status, 201);
-  assert.equal((await call("/rest/v1/catalog?on_conflict=user_id,item_id", { body: [{ user_id: "default_user", item_id: 77, marathi_name: "अ", english_name: "A", category: "Other" }], ...upsert })).status, 201);
+  const save = async (path, body) => {
+    const { status } = await call(`/rest/v1/${path}`, { body, headers: { Prefer: "resolution=merge-duplicates" } });
+    assert.ok(status === 201 || status === 200, `${path}: ${status}`);
+  };
+  await save("months?on_conflict=user_id,month_key", [month]);
+  await save("prices?on_conflict=user_id", { user_id: "default_user", prices: "{}" });
+  await save("bills?on_conflict=user_id,id", [{ user_id: "default_user", id: "b1", month_key: "2031-01", data: {} }]);
+  await save("catalog?on_conflict=user_id,item_id", [{ user_id: "default_user", item_id: 77, marathi_name: "अ", english_name: "A", category: "Other" }]);
   const id = (await other.sync()).family.id;
   assert.equal((await call("/rest/v1/months", { body: { ...month, user_id: id, month_key: "2031-02" } })).status, 401);
   for (const table of ["families", "family_members", "family_keys", "ai_usage", "market_prices"]) {
@@ -225,7 +229,8 @@ test("MonthBasket's own AI can be turned on for families without a key, up to a 
 });
 
 test("one click updates prices without AI, and families in an area share them", async () => {
-  const pincode = `${["110", "226", "302", "380", "411", "500", "560", "600", "700"][Math.floor(Math.random() * 9)]}001`;
+  const areas = Object.keys(AREAS);
+  const pincode = `${areas[Math.floor(Math.random() * areas.length)]}001`;
   await server(`/rest/v1/market_prices?region=eq.JioMart:${pincode.slice(0, 3)}`, { method: "DELETE" });
   const keys = ["kg:rice", "kg:toor-dal", "pack:bread", "kg:nothing-like-it"];
   const settle = async (phone) => phone.rest(`families?id=eq.${(await phone.sync()).family.id}`, { method: "PATCH", body: { pincode } });
@@ -304,17 +309,29 @@ test("a change reaches the family's other phones at once, and no one else's", as
     const client = createClient(URL_, local.ANON_KEY, { auth: { persistSession: false } });
     await client.realtime.setAuth(phone.token);
     const heard = [];
-    const channel = client.channel(`family:${family.id}`, { config: { private: true } });
+    const channel = client.channel(`family:${family.id}`, { config: { private: true, presence: { key: phone.id } } });
     channel.on("broadcast", { event: "changed" }, ({ payload }) => heard.push(payload.device));
+    channel.on("presence", { event: "sync" }, () => {});
     const status = await new Promise((resolve) => channel.subscribe((s) => s !== "CLOSED" && resolve(s)));
-    return { heard, status, close: () => client.removeAllChannels() };
+    return { heard, status, channel, close: () => client.removeAllChannels() };
   };
+  const until = async (done) => { for (let i = 0; i < 50 && !done(); i++) await new Promise((resolve) => setTimeout(resolve, 100)); };
   const [theirs, strangers] = await Promise.all([listen(member), listen(stranger)]);
   assert.equal(theirs.status, "SUBSCRIBED");
   assert.equal(strangers.status, "CHANNEL_ERROR");
   await head.sync({ months: { "2027-01": { items: adding(entry(1)) } } });
-  for (let i = 0; i < 50 && !theirs.heard.length; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+  await until(() => theirs.heard.length);
   assert.ok(theirs.heard.includes(head.id));
   assert.deepEqual(strangers.heard, []);
-  await Promise.all([theirs.close(), strangers.close()]);
+
+  // Who is in the shop right now. Nobody can send other news by themselves.
+  const shopper = await listen(head);
+  await shopper.channel.track({ shopping: "2027-01" });
+  await until(() => theirs.channel.presenceState()[head.id]);
+  assert.equal(theirs.channel.presenceState()[head.id]?.[0].shopping, "2027-01");
+  theirs.heard.length = 0;
+  await shopper.channel.send({ type: "broadcast", event: "changed", payload: { device: "fake" } });
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  assert.deepEqual(theirs.heard, []);
+  await Promise.all([theirs.close(), strangers.close(), shopper.close()]);
 });
