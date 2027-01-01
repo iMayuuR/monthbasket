@@ -1,5 +1,5 @@
 name: monthbasket
-description: "A new Flutter project."
+description: The monthly grocery list for the whole family.
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -24,20 +24,63 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   material_ui: ^1.1.0
   package_info_plus: ^10.2.2
-  path: ^1.9.1
   path_provider: ^2.1.7
   qr_flutter: ^4.1.0
   share_plus: ^13.3.1
-  shared_preferences: ^2.5.6
   speech_to_text: ^7.5.0
-  sqflite: ^2.4.8
   supabase_flutter: ^2.18.6
   url_launcher: ^6.3.3
+  vector_graphics: ^1.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  vector_graphics_compiler: ^1.3.10
 
 flutter:
   uses-material-design: true
+  generate: true
+  assets:
+    - path: assets/art/
+      transformers:
+        - package: vector_graphics_compiler
+    - assets/licences/
+  # Anek, one family of letters for every Indian script. The other scripts use the phone's own letters.
+  fonts:
+    - family: AnekLatin
+      fonts:
+        - asset: assets/fonts/AnekLatin.ttf
+    - family: AnekLatinExt
+      fonts:
+        - asset: assets/fonts/AnekLatinExt.ttf
+    - family: AnekVietnamese
+      fonts:
+        - asset: assets/fonts/AnekVietnamese.ttf
+    - family: AnekDevanagari
+      fonts:
+        - asset: assets/fonts/AnekDevanagari.ttf
+    - family: AnekBangla
+      fonts:
+        - asset: assets/fonts/AnekBangla.ttf
+    - family: AnekGujarati
+      fonts:
+        - asset: assets/fonts/AnekGujarati.ttf
+    - family: AnekGurmukhi
+      fonts:
+        - asset: assets/fonts/AnekGurmukhi.ttf
+    - family: AnekKannada
+      fonts:
+        - asset: assets/fonts/AnekKannada.ttf
+    - family: AnekMalayalam
+      fonts:
+        - asset: assets/fonts/AnekMalayalam.ttf
+    - family: AnekOdia
+      fonts:
+        - asset: assets/fonts/AnekOdia.ttf
+    - family: AnekTamil
+      fonts:
+        - asset: assets/fonts/AnekTamil.ttf
+    - family: AnekTelugu
+      fonts:
+        - asset: assets/fonts/AnekTelugu.ttf

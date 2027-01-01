@@ -630,13 +630,21 @@ packages:
     source: hosted
     version: "2.11.0"
   path:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: path
       sha256: "75cca69d1490965be98c73ceaea117e8a04dd21217b37b292c9ddbec0d955bc5"
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
+  path_parsing:
+    dependency: transitive
+    description:
+      name: path_parsing
+      sha256: "883402936929eac138ee0a45da5b0f2c80f89913e6dc3bf77eb65b84b409c6ca"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.0"
   path_provider:
     dependency: "direct main"
     description:
@@ -790,7 +798,7 @@ packages:
     source: hosted
     version: "7.2.0"
   shared_preferences:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: shared_preferences
       sha256: "1e85e0dccf5b4a016077fea7dfbb4a7cb39c759ac1596fcf60c06deadb7da91f"
@@ -882,46 +890,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.1"
-  sqflite:
-    dependency: "direct main"
-    description:
-      name: sqflite
-      sha256: bf2de447f90270654affca8ce75e17eee68bc3dfe333def75bf21b3cfd39d789
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.8"
-  sqflite_android:
-    dependency: transitive
-    description:
-      name: sqflite_android
-      sha256: c88a6f704fef798d6dc963e2bb86615fc0880f09202e1fa905a3eda423c8a6ef
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.8"
-  sqflite_common:
-    dependency: transitive
-    description:
-      name: sqflite_common
-      sha256: ef817cad357aa0b58455367fe291b9aa1973d7141a9b2cc038461e40d0db6062
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.5.19"
-  sqflite_darwin:
-    dependency: transitive
-    description:
-      name: sqflite_darwin
-      sha256: "6ef57df819b502e306d0b58ba6cb614952d294b825c003feba3c47764c20a825"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.6"
-  sqflite_platform_interface:
-    dependency: transitive
-    description:
-      name: sqflite_platform_interface
-      sha256: "2d465ed58e4d7da95fddd92919ca1cd29cd19fe087b3165eac914bec6fe22437"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.4+1"
   stack_trace:
     dependency: transitive
     description:
@@ -986,14 +954,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.18.6"
-  synchronized:
-    dependency: transitive
-    description:
-      name: synchronized
-      sha256: "3a36b5dba31187941b52b68e13311f0d8c1b638b2864af50eaf2f91d249d072a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.6.1+3"
   term_glyph:
     dependency: transitive
     description:
@@ -1090,6 +1050,30 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.7.0"
+  vector_graphics:
+    dependency: "direct main"
+    description:
+      name: vector_graphics
+      sha256: "51a00c9930636deb1c03e2ea7d47145fcc86e04a8824184f60596f4c94fd125a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.3.2"
+  vector_graphics_codec:
+    dependency: transitive
+    description:
+      name: vector_graphics_codec
+      sha256: "023f3afd1b08d040406e7ccc324f5173c04762a59e374f29d04cef00a4940742"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.0"
+  vector_graphics_compiler:
+    dependency: "direct dev"
+    description:
+      name: vector_graphics_compiler
+      sha256: "8e162c883f9ce3b937ea444d08c04922f8896a3e4a98b32d40e601050e1e79d7"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.3.10"
   vector_math:
     dependency: transitive
     description:
@@ -1190,10 +1174,10 @@ packages:
     dependency: transitive
     description:
       name: xml
-      sha256: cf6694fa75b6b9c360a29240471fd6395ce4516fec8fc9666fed7ab9918ee32b
+      sha256: "971043b3a0d3da28727e40ed3e0b5d18b742fa5a68665cca88e74b7876d5e025"
       url: "https://pub.dev"
     source: hosted
-    version: "7.4.0"
+    version: "6.6.1"
   yaml:
     dependency: transitive
     description:

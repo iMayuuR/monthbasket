@@ -1,0 +1,357 @@
+{
+  "@@locale": "en",
+  "add": "Add",
+  "save": "Save",
+  "cancel": "Cancel",
+  "done": "Done",
+  "remove": "Remove",
+  "undo": "Undo",
+  "tryAgain": "Try again",
+  "next": "Next",
+  "search": "Search",
+  "share": "Share",
+  "copy": "Copy",
+  "copied": "Copied",
+  "added": "Added",
+  "removed": "Removed",
+  "edit": "Edit",
+  "itemCount": "{count, plural, one{{count} item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "units": "kg|g|litre|ml|dozen|sack,sacks|piece,pieces|packet,packets|bottle,bottles|box,boxes|bunch,bunches",
+  "@units": {
+    "description": "Words for kg, g, litre, ml, dozen, sack, piece, packet, bottle, box and bunch, separated by |. Where a word changes with the number, its plural forms follow after commas."
+  },
+  "categories": "Grains and flour|Pulses|Spices|Oils|Dairy|Snacks|Drinks|Vegetables|Fruits|Personal care|Household|Other",
+  "@categories": {
+    "description": "Aisles of a grocery store, separated by |, in this order."
+  },
+  "tabList": "List",
+  "tabSpending": "Spending",
+  "tabFamily": "Family",
+  "tabToBuy": "To buy",
+  "tabCart": "Cart",
+  "tabBills": "Bills",
+  "welcomeTitle": "The monthly shopping, together",
+  "welcomeText": "One list for the whole family, with prices, on every phone.",
+  "startFamily": "Start a family",
+  "haveCode": "I have a family code",
+  "justMe": "Use it alone for now",
+  "yourName": "Your name",
+  "familyName": "Family name",
+  "ourFamily": "Our family",
+  "choosePicture": "Choose your picture",
+  "familyCode": "Family code",
+  "familyCodeHelp": "Someone in your family can find it on their Family page.",
+  "join": "Join",
+  "signIn": "Sign in",
+  "withGoogle": "Continue with Google",
+  "withEmail": "Continue with email",
+  "email": "Email address",
+  "emailSent": "We sent a code to {email}",
+  "@emailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailCode": "Code from the email",
+  "whoShops": "Who is using this phone?",
+  "maker": "List maker",
+  "makerText": "Writes the list",
+  "shopper": "Shopper",
+  "shopperText": "Buys in the store",
+  "switchRole": "Switch to {role}",
+  "@switchRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "estimated": "Estimated",
+  "paid": "Paid",
+  "budget": "Budget",
+  "setBudget": "Set a budget",
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "{amount} over budget",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "isShopping": "{name} is shopping now",
+  "@isShopping": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickAdd": "Add rice, oil, soap…",
+  "emptyTitle": "A fresh list for {month}",
+  "@emptyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyText": "Start with what you usually buy, or add things one by one.",
+  "copyMonth": "Copy {month}",
+  "@copyMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "usualItems": "What you usually buy",
+  "nothingToBuy": "Nothing to buy yet",
+  "nothingToBuyText": "Things show up here as soon as someone adds them for {month}.",
+  "@nothingToBuyText": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "shareList": "Share the list",
+  "months": "Months",
+  "addItems": "Add items",
+  "searchHint": "Search, or type “2 kg sugar”",
+  "usual": "Usual",
+  "addNamed": "Add “{name}”",
+  "@addNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "speakList": "Speak your list",
+  "listening": "Listening… say “2 kilo sugar, 1 litre oil”",
+  "photoOfList": "Photo of a list",
+  "planMeal": "Plan a meal",
+  "planHint": "Pav bhaji for 10 people",
+  "checkFirst": "Check before adding",
+  "checkFirstText": "Untick what you do not need.",
+  "unsure": "Hard to read",
+  "onList": "Already on the list",
+  "quantity": "Quantity",
+  "otherQuantity": "Other amount",
+  "price": "Price",
+  "note": "Note",
+  "noteHint": "Brand, or anything the shopper should know",
+  "addedBy": "Added by {name}",
+  "@addedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPrice": "Your price",
+  "billPrice": "From your bills",
+  "marketPrice": "Market price",
+  "roughPrice": "Rough guess",
+  "noPrice": "No price yet",
+  "itemName": "Name of the item",
+  "category": "Category",
+  "cartProgress": "{done} of {total} in the cart",
+  "@cartProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notInStore": "Not in the store",
+  "putBack": "Put back",
+  "allBought": "Everything is in the cart!",
+  "allBoughtText": "Scan the bill to see what you really paid.",
+  "cartEmpty": "Your cart is empty",
+  "cartEmptyText": "Tap a thing when you put it in the cart.",
+  "noBills": "No bills yet",
+  "noBillsText": "Scan a bill, and MonthBasket learns what things cost in your store.",
+  "scanBill": "Scan a bill",
+  "typeBill": "Type it in",
+  "takePhoto": "Take a photo",
+  "choosePhoto": "Choose a photo",
+  "choosePdf": "Choose a PDF",
+  "readingBill": "Reading the bill…",
+  "readingList": "Reading your list…",
+  "thinking": "Thinking…",
+  "takesAMinute": "This can take up to a minute.",
+  "checkBill": "Check the bill",
+  "store": "Store",
+  "date": "Date",
+  "total": "Total",
+  "notOnList": "Not on the list",
+  "whichItem": "Which item is this?",
+  "billDifference": "The lines add up to {sum}, but the bill says {total}.",
+  "@billDifference": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAmount": "Check this amount",
+  "billSaved": "Bill saved",
+  "deleteBill": "Delete this bill?",
+  "notABill": "This does not look like a bill. Try a clearer photo.",
+  "lessThanExpected": "{amount} less than expected",
+  "@lessThanExpected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moreThanExpected": "{amount} more than expected",
+  "@moreThanExpected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lastMonths": "Last months",
+  "priceChanges": "Price changes",
+  "since": "since {month}",
+  "@since": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "byCategory": "By category",
+  "spendingEmpty": "Your spending shows up here after the first bill.",
+  "members": "Members",
+  "invite": "Invite your family",
+  "inviteText": "Join our family list on MonthBasket. Family code: {code}",
+  "@inviteText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanToJoin": "Scan this to join",
+  "you": "You",
+  "head": "Head of the family",
+  "makeHead": "Make head of the family",
+  "removePerson": "Remove from the family",
+  "newCode": "Make a new code",
+  "newCodeText": "The old code stops working.",
+  "aiKey": "AI key",
+  "aiKeyText": "One key lets the whole family scan bills and photos of lists.",
+  "aiKeyAsk": "{name} can add a key for the whole family.",
+  "@aiKeyAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiKeyOn": "Works for the whole family",
+  "pasteKey": "Paste your key",
+  "freeKey": "Get a free key from Google",
+  "freeKeySteps": "Google AI Studio opens. Tap “Create API key”, copy the key, and paste it here.",
+  "keySafe": "The key is kept locked on the server. Nobody can see it again, not even you.",
+  "checking": "Checking…",
+  "removeKey": "Remove the key",
+  "freeAiLeft": "Free AI uses left this month: {count}",
+  "@freeAiLeft": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prices": "Prices",
+  "updatePrices": "Update prices",
+  "updatingPrices": "Updating prices…",
+  "pricesUpdated": "Prices updated: {count}",
+  "@pricesUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "pricesSame": "Prices are already up to date.",
+  "updatedOn": "Updated on {date}",
+  "@updatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pricesText": "One tap gets today’s prices for your area. No AI needed.",
+  "pricesSoon": "Shop prices for your area start once three families there have scanned bills. With a store price key, they start right away.",
+  "storeAndArea": "Store and area",
+  "pincode": "PIN code",
+  "priceKey": "Store price key",
+  "priceKeyText": "With a QuickCommerce API key, prices come straight from your store.",
+  "currency": "Currency",
+  "settings": "Settings",
+  "language": "Language",
+  "theme": "Theme",
+  "dark": "Dark",
+  "light": "Light",
+  "likePhone": "Same as phone",
+  "account": "Account",
+  "guestText": "You joined without an email. Sign in to keep your place when you change phones.",
+  "signOut": "Sign out",
+  "leaveFamily": "Leave the family",
+  "leaveFamilyText": "The list stays with the others.",
+  "lastOneText": "You are the last one here, so the family’s lists are deleted too.",
+  "deleteAccount": "Delete my account",
+  "deleteAccountText": "Your account is deleted for good. The family keeps its list.",
+  "privacy": "Privacy",
+  "licences": "Licences",
+  "offline": "No internet. Your changes are safe on this phone.",
+  "notSaved": "Not saved online yet. Trying again.",
+  "errorOffline": "No internet connection. Try again in a moment.",
+  "errorServer": "Something went wrong. Try again.",
+  "errorFamilyCode": "That code does not work. Check it with your family.",
+  "errorTooManyTries": "Too many tries. Wait an hour and try again.",
+  "errorFamilyFull": "This family already has 20 people.",
+  "errorBadKey": "That key does not work. Copy it once more.",
+  "errorNoKey": "This needs an AI key. The head of the family can add one on the Family page.",
+  "errorLimit": "The AI has reached its limit for now. Try again later.",
+  "errorQuota": "This key has no credit left.",
+  "errorAi": "The AI did not answer. Try again.",
+  "errorPincode": "Add your PIN code first.",
+  "errorName": "Please enter a name.",
+  "errorOwnerOnly": "Only the head of the family can do this.",
+  "errorEmailCode": "That code does not work. Ask for a new one.",
+  "errorMicrophone": "Allow the microphone in your phone’s settings.",
+  "errorNothingFound": "Nothing found. Try again.",
+  "newVersion": "A new version is ready"
+}
