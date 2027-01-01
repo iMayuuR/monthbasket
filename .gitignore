@@ -63,3 +63,7 @@ playwright-results.xml
 
 # Database migrations are part of the app
 !supabase/migrations/*.sql
+
+# The Android app keeps its resources and translations in these formats
+!mobile/**/*.xml
+!mobile/**/*.json

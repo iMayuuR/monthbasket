@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Settings of the local copy that `supabase start` makes for tests. The live project has its own, in the dashboard.
+  "project_id": "monthbasket",
+  "db": { "major_version": 17 },
+  "auth": {
+    "site_url": "http://127.0.0.1:3000",
+    // The tests make many people from one network address.
+    "rate_limit": { "sign_in_sign_ups": 1000, "token_refresh": 1000 }
+  },
+  // People without an account call it to start or join a family. It checks everyone else by itself.
+  "functions": { "app": { "verify_jwt": false } }
+}

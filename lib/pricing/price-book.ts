@@ -35,7 +35,7 @@ const piece = (key: string, perPack: number, aliases: string): BookEntry => ({
   key, perPack, aliases: aliases.split("|"),
 });
 
-const BOOK: BookEntry[] = [
+export const BOOK: BookEntry[] = [
   // Grains and flours
   // The sack price is what the family pays, Dec 2026.
   { ...loose("rice", 70, 1, "rice|तांदूळ|तांदुळ|चावल|kolam|sona masoori"), perSack: 1900 },
